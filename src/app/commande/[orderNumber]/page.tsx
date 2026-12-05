@@ -1,0 +1,109 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { prisma } from "@/lib/prisma";
+import { formatFcfa } from "@/lib/pricing";
+import { ORDER_STATUS_LABELS } from "@/lib/order-status";
+
+export const dynamic = "force-dynamic";
+
+export default async function OrderConfirmationPage(props: {
+  params: Promise<{ orderNumber: string }>;
+}) {
+  const { orderNumber } = await props.params;
+  const order = await prisma.order.findUnique({
+    where: { orderNumber },
+    include: { items: true },
+  });
+
+  if (!order) {
+    notFound();
+  }
+
+  return (
+    <>
+      <Header />
+      <main className="max-w-3xl mx-auto w-full px-5 sm:px-8 py-16 space-y-8">
+        <div>
+          <p className="text-xs uppercase tracking-widest text-[#B85D3B]">
+            Suivi de commande
+          </p>
+          <h1 className="font-editorial text-4xl text-[#1C1917] mt-1">
+            Commande {order.orderNumber}
+          </h1>
+          <p className="mt-2 text-sm text-[#57534E]">
+            Statut actuel :{" "}
+            <span className="font-medium text-[#1C1917]">
+              {ORDER_STATUS_LABELS[order.status]}
+            </span>
+          </p>
+        </div>
+
+        {order.status === "AWAITING_PAYMENT" && (
+          <div className="border border-[#B85D3B]/40 bg-[#EFE9DF] p-5 text-sm text-[#1C1917]">
+            En attente de confirmation du paiement Wave de{" "}
+            <strong>{formatFcfa(order.depositExpectedFcfa)}</strong>. La
+            commande sera confirmée automatiquement dès validation par Wave.
+          </div>
+        )}
+
+        <div className="border border-[#E2D9CC] bg-white p-6 space-y-4 text-sm">
+          <h2 className="font-editorial text-2xl text-[#1C1917]">Détails</h2>
+          {order.items.map((item) => (
+            <div
+              key={item.id}
+              className="flex justify-between border-b border-[#E2D9CC] pb-3"
+            >
+              <div>
+                <p className="font-medium text-[#1C1917]">
+                  {item.productName} × {item.quantity}
+                </p>
+                {item.selectedColor && (
+                  <p className="text-xs text-[#57534E]">
+                    Couleur : {item.selectedColor}
+                  </p>
+                )}
+                {item.selectedFabric && (
+                  <p className="text-xs text-[#57534E]">
+                    Tissu : {item.selectedFabric}
+                  </p>
+                )}
+              </div>
+              <span>{formatFcfa(item.lineTotalFcfa)}</span>
+            </div>
+          ))}
+
+          <div className="space-y-1.5 pt-2">
+            <div className="flex justify-between">
+              <span className="text-[#57534E]">Montant total</span>
+              <span className="font-medium">{formatFcfa(order.totalFcfa)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#57534E]">Acompte attendu (50 %)</span>
+              <span>{formatFcfa(order.depositExpectedFcfa)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#57534E]">Acompte payé</span>
+              <span className="font-medium text-[#4A3728]">
+                {formatFcfa(order.depositPaidFcfa)}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#57534E]">Solde à la livraison</span>
+              <span>{formatFcfa(order.balanceRemainingFcfa)}</span>
+            </div>
+          </div>
+        </div>
+
+        <Link
+          href="/collections"
+          className="inline-block text-sm text-[#4A3728] border-b border-[#4A3728] pb-0.5"
+        >
+          Retour aux collections
+        </Link>
+      </main>
+      <Footer />
+    </>
+  );
+}

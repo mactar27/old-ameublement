@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  DEPOSIT_PAID
+  CONFIRMED
+  IN_PRODUCTION
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  sortOrder   Int       @default(0)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id               String         @id @default(cuid())
+  name             String
+  slug             String         @unique
+  shortDescription String?
+  priceFcfa        Int
+  dimensions       String?
+  colors           Json           @default("[]")
+  fabrics          Json           @default("[]")
+  customizable     Boolean        @default(false)
+  isAvailable      Boolean        @default(true)
+  isPublished      Boolean        @default(false)
+  isFeatured       Boolean        @default(false)
+  categoryId       String
+  category         Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images           ProductImage[]
+  orderItems       OrderItem[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([categoryId])
+  @@index([isPublished, isFeatured])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  altText   String?
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([productId, sortOrder])
+}
+
+model Order {
+  id                   String            @id @default(cuid())
+  orderNumber          String            @unique
+  idempotencyKey       String?           @unique
+  customerName         String
+  customerPhone        String
+  deliveryAddress      String
+  neighborhood         String
+  city                 String            @default("Dakar")
+  instructions         String?
+  subtotalFcfa         Int
+  deliveryFeeFcfa      Int               @default(0)
+  totalFcfa            Int
+  depositExpectedFcfa  Int
+  depositPaidFcfa      Int               @default(0)
+  balanceRemainingFcfa Int
+  status               OrderStatus       @default(AWAITING_PAYMENT)
+  waveCheckoutId       String?           @unique
+  wavePaymentRef       String?
+  balancePaidAt        DateTime?
+  balancePaymentMethod String?
+  items                OrderItem[]
+  paymentEvents        PaymentEvent[]
+  notifications        NotificationLog[]
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                 String   @id @default(cuid())
+  orderId            String
+  order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId          String?
+  product            Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName        String
+  unitPriceFcfa      Int
+  quantity           Int
+  selectedColor      String?
+  selectedFabric     String?
+  customizationNotes String?
+  lineTotalFcfa      Int
+}
+
+model PaymentEvent {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  waveEventId String   @unique
+  eventType   String
+  amountFcfa  Int
+  status      String
+  rawPayload  Json
+  processedAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  recipient String
+  channel   String
+  eventType String
+  message   String
+  status    String   @default("LOGGED")
+  createdAt DateTime @default(now())
+}
