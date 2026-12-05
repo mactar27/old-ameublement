@@ -24,8 +24,8 @@ export default async function CollectionsPage(props: {
         ...(query
           ? {
               OR: [
-                { name: { contains: query, mode: "insensitive" } },
-                { shortDescription: { contains: query, mode: "insensitive" } },
+                { name: { contains: query } },
+                { shortDescription: { contains: query } },
               ],
             }
           : {}),
