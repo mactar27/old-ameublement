@@ -31,16 +31,19 @@ export default async function ProductDetailPage(props: {
           {/* Galerie photographique */}
           <div className="lg:col-span-7 space-y-4">
             {product.images.length === 0 ? (
-              <div className="aspect-[4/3] bg-[#EFE9DF] flex items-center justify-center text-xs uppercase tracking-widest text-[#57534E]">
+              <div className="aspect-[4/3] rounded-xl border border-[#E2D9CC] bg-[#EFE9DF] flex items-center justify-center text-xs uppercase tracking-widest text-[#57534E]">
                 Photographie à ajouter
               </div>
             ) : (
               product.images.map((img, idx) => (
-                <div key={img.id} className="bg-[#EFE9DF] overflow-hidden">
+                <div
+                  key={img.id}
+                  className="rounded-xl border border-[#E2D9CC] bg-[#FAEDDD]/55 overflow-hidden"
+                >
                   <img
                     src={img.url}
                     alt={img.altText || `${product.name} — vue ${idx + 1}`}
-                    className="w-full h-auto object-cover"
+                    className="w-full h-auto object-contain max-h-[540px] mx-auto p-3"
                   />
                 </div>
               ))
@@ -78,8 +81,13 @@ export default async function ProductDetailPage(props: {
 
             <ProductOrderForm
               productId={product.id}
+              productSlug={product.slug}
               productName={product.name}
               priceFcfa={product.priceFcfa}
+              imageUrl={
+                product.images.find((i) => i.isPrimary)?.url ||
+                product.images[0]?.url
+              }
               colors={Array.isArray(product.colors) ? (product.colors as string[]) : []}
               fabrics={Array.isArray(product.fabrics) ? (product.fabrics as string[]) : []}
               customizable={product.customizable}

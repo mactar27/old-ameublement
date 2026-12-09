@@ -2,12 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ShoppingCart } from "lucide-react";
 import { formatFcfa } from "@/lib/pricing";
+import { useCart } from "./CartContext";
 
 interface ProductOrderFormProps {
   productId: string;
+  productSlug: string;
   productName: string;
   priceFcfa: number;
+  imageUrl?: string | null;
   colors: string[];
   fabrics: string[];
   customizable: boolean;
@@ -16,19 +20,40 @@ interface ProductOrderFormProps {
 
 export function ProductOrderForm({
   productId,
+  productSlug,
+  productName,
   priceFcfa,
+  imageUrl,
   colors,
   fabrics,
   customizable,
   isAvailable,
 }: ProductOrderFormProps) {
   const router = useRouter();
+  const { addItem } = useCart();
   const [selectedColor, setSelectedColor] = useState(colors[0] || "");
   const [selectedFabric, setSelectedFabric] = useState(fabrics[0] || "");
   const [customizationNotes, setCustomizationNotes] = useState("");
   const [quantity, setQuantity] = useState(1);
 
-  const handleOrder = () => {
+  const handleAddToCart = () => {
+    addItem(
+      {
+        productId,
+        slug: productSlug,
+        name: productName,
+        priceFcfa,
+        imageUrl,
+        quantity,
+        selectedColor: selectedColor || undefined,
+        selectedFabric: selectedFabric || undefined,
+        customizationNotes: customizationNotes.trim() || undefined,
+      },
+      true
+    );
+  };
+
+  const handleDirectOrder = () => {
     const params = new URLSearchParams({
       productId,
       qty: String(quantity),
@@ -52,10 +77,10 @@ export function ProductOrderForm({
                 key={color}
                 type="button"
                 onClick={() => setSelectedColor(color)}
-                className={`px-4 py-2 text-xs border transition-colors ${
+                className={`px-4 py-2 text-xs rounded-lg border transition-colors ${
                   selectedColor === color
-                    ? "bg-[#1C1917] text-[#FAF7F2] border-[#1C1917]"
-                    : "border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
+                    ? "bg-[#4A3728] text-[#FAF7F2] border-[#4A3728]"
+                    : "border-[#E2D9CC] bg-white text-[#1C1917] hover:border-[#4A3728]"
                 }`}
               >
                 {color}
@@ -76,10 +101,10 @@ export function ProductOrderForm({
                 key={fabric}
                 type="button"
                 onClick={() => setSelectedFabric(fabric)}
-                className={`px-4 py-2 text-xs border transition-colors ${
+                className={`px-4 py-2 text-xs rounded-lg border transition-colors ${
                   selectedFabric === fabric
-                    ? "bg-[#1C1917] text-[#FAF7F2] border-[#1C1917]"
-                    : "border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
+                    ? "bg-[#4A3728] text-[#FAF7F2] border-[#4A3728]"
+                    : "border-[#E2D9CC] bg-white text-[#1C1917] hover:border-[#4A3728]"
                 }`}
               >
                 {fabric}
@@ -99,36 +124,47 @@ export function ProductOrderForm({
             value={customizationNotes}
             onChange={(e) => setCustomizationNotes(e.target.value)}
             placeholder="Précisez vos souhaits (dimensions, agencement...)"
-            className="w-full border border-[#E2D9CC] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A3728]"
+            className="w-full rounded-lg border border-[#E2D9CC] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A3728]"
           />
         </div>
       )}
 
-      <div className="flex items-center gap-4">
-        <div>
-          <label className="block text-xs uppercase tracking-wider text-[#57534E] mb-1">
-            Quantité
-          </label>
-          <input
-            type="number"
-            min={1}
-            max={20}
-            value={quantity}
-            onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-            className="w-20 border border-[#E2D9CC] bg-white px-3 py-2.5 text-sm text-center"
-          />
-        </div>
+      <div className="space-y-3">
+        <div className="flex items-end gap-3">
+          <div>
+            <label className="block text-xs uppercase tracking-wider text-[#57534E] mb-1">
+              Quantité
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={20}
+              value={quantity}
+              onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
+              className="w-20 rounded-lg border border-[#E2D9CC] bg-white px-3 py-2.5 text-sm text-center"
+            />
+          </div>
 
-        <div className="flex-1 pt-5">
           <button
             type="button"
             disabled={!isAvailable}
-            onClick={handleOrder}
-            className="w-full bg-[#1C1917] text-[#FAF7F2] py-3.5 px-6 text-sm tracking-wide hover:bg-[#B85D3B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={handleAddToCart}
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#4A3728] text-[#FAF7F2] py-3 px-6 text-sm font-medium tracking-wide hover:bg-[#B85D3B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isAvailable ? "Commander" : "Momentanément indisponible"}
+            <ShoppingCart className="w-4 h-4" />
+            {isAvailable ? "Ajouter au panier" : "Momentanément indisponible"}
           </button>
         </div>
+
+        {isAvailable && (
+          <button
+            type="button"
+            onClick={handleDirectOrder}
+            className="w-full rounded-full border border-[#4A3728] text-[#4A3728] py-3 px-6 text-sm font-medium hover:bg-[#EFE9DF] transition-colors"
+          >
+            Commander directement (acompte 50 %)
+          </button>
+        )}
       </div>
 
       <p className="text-xs text-[#57534E]">

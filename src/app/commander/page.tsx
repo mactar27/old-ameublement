@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CheckoutForm } from "@/components/CheckoutForm";
@@ -19,6 +18,7 @@ export default async function CommanderPage(props: {
   const product = sp.productId
     ? await prisma.product.findFirst({
         where: { id: sp.productId, isPublished: true, isAvailable: true },
+        include: { images: { orderBy: { sortOrder: "asc" }, take: 1 } },
       })
     : null;
 
@@ -33,32 +33,23 @@ export default async function CommanderPage(props: {
           Finaliser la commande
         </h1>
 
-        {!product ? (
-          <div className="border border-[#E2D9CC] bg-[#EFE9DF]/40 p-10 text-center space-y-4">
-            <p className="text-sm text-[#57534E]">
-              Aucun modèle sélectionné pour le moment.
-            </p>
-            <Link
-              href="/collections"
-              className="inline-block bg-[#1C1917] text-[#FAF7F2] px-6 py-3 text-sm"
-            >
-              Découvrir nos collections
-            </Link>
-          </div>
-        ) : (
-          <CheckoutForm
-            product={{
-              id: product.id,
-              name: product.name,
-              priceFcfa: product.priceFcfa,
-            }}
-            quantity={quantity}
-            selectedColor={sp.color}
-            selectedFabric={sp.fabric}
-            customizationNotes={sp.notes}
-            deliveryFeeFcfa={deliveryFeeFcfa}
-          />
-        )}
+        <CheckoutForm
+          directItem={
+            product
+              ? {
+                  productId: product.id,
+                  name: product.name,
+                  priceFcfa: product.priceFcfa,
+                  imageUrl: product.images[0]?.url,
+                  quantity,
+                  selectedColor: sp.color,
+                  selectedFabric: sp.fabric,
+                  customizationNotes: sp.notes,
+                }
+              : undefined
+          }
+          deliveryFeeFcfa={deliveryFeeFcfa}
+        />
       </main>
       <Footer />
     </>

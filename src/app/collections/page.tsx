@@ -56,10 +56,10 @@ export default async function CollectionsPage(props: {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/collections"
-              className={`px-4 py-2 text-xs tracking-wide border transition-colors ${
+              className={`rounded-full px-4 py-2 text-xs tracking-wide border transition-colors ${
                 !activeCategory
-                  ? "bg-[#1C1917] text-[#FAF7F2] border-[#1C1917]"
-                  : "border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
+                  ? "bg-[#4A3728] text-[#FAF7F2] border-[#4A3728]"
+                  : "bg-white border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
               }`}
             >
               Tous
@@ -68,10 +68,10 @@ export default async function CollectionsPage(props: {
               <Link
                 key={cat.id}
                 href={`/collections?categorie=${cat.slug}`}
-                className={`px-4 py-2 text-xs tracking-wide border transition-colors ${
+                className={`rounded-full px-4 py-2 text-xs tracking-wide border transition-colors ${
                   activeCategory === cat.slug
-                    ? "bg-[#1C1917] text-[#FAF7F2] border-[#1C1917]"
-                    : "border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
+                    ? "bg-[#4A3728] text-[#FAF7F2] border-[#4A3728]"
+                    : "bg-white border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
                 }`}
               >
                 {cat.name}
@@ -79,7 +79,7 @@ export default async function CollectionsPage(props: {
             ))}
           </div>
 
-          <form method="GET" className="flex items-center gap-3">
+          <form method="GET" className="flex items-center gap-2.5">
             {activeCategory && (
               <input type="hidden" name="categorie" value={activeCategory} />
             )}
@@ -88,11 +88,11 @@ export default async function CollectionsPage(props: {
               name="q"
               defaultValue={query}
               placeholder="Rechercher un modèle..."
-              className="border border-[#E2D9CC] bg-white px-3.5 py-2 text-sm w-56 focus:outline-none focus:border-[#4A3728]"
+              className="rounded-full border border-[#E2D9CC] bg-white px-4 py-2 text-sm w-56 focus:outline-none focus:border-[#4A3728]"
             />
             <button
               type="submit"
-              className="bg-[#4A3728] text-[#FAF7F2] px-4 py-2 text-sm hover:bg-[#1C1917] transition-colors"
+              className="rounded-full bg-[#4A3728] text-[#FAF7F2] px-5 py-2 text-sm hover:bg-[#1C1917] transition-colors"
             >
               Filtrer
             </button>
@@ -104,7 +104,7 @@ export default async function CollectionsPage(props: {
             Aucun modèle ne correspond à votre recherche.
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+          <div className="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-8">
             {products.map((product) => {
               const primary =
                 product.images.find((i) => i.isPrimary)?.url ||
@@ -112,6 +112,7 @@ export default async function CollectionsPage(props: {
               return (
                 <ProductCard
                   key={product.id}
+                  id={product.id}
                   slug={product.slug}
                   name={product.name}
                   priceFcfa={product.priceFcfa}
