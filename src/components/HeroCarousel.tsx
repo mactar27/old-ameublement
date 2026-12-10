@@ -42,7 +42,7 @@ export function HeroCarousel() {
 
   return (
     <section
-      className="relative w-full aspect-[3/2] sm:aspect-auto sm:min-h-[460px] lg:min-h-[560px] flex items-end sm:items-center overflow-hidden bg-[#F4E6D6]"
+      className="relative w-full aspect-[3/2] sm:aspect-auto sm:h-[340px] lg:h-[400px] flex items-end sm:items-center overflow-hidden bg-[#F4E6D6]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -59,7 +59,7 @@ export function HeroCarousel() {
             className={`h-full w-full ${
               slide.isPoster
                 ? "object-contain object-center"
-                : "object-cover object-center"
+                : "object-cover object-[center_58%]"
             }`}
           />
         </div>
@@ -95,9 +95,9 @@ export function HeroCarousel() {
             className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/55 via-transparent to-transparent pointer-events-none"
             aria-hidden="true"
           />
-          <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 py-8 sm:py-20">
-            <div className="max-w-xl space-y-2.5 sm:space-y-5">
-              <h1 className="font-editorial text-2xl sm:text-5xl lg:text-6xl font-medium text-[#FAF7F2] leading-[1.06] drop-shadow-sm">
+          <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 py-6 sm:py-12">
+            <div className="max-w-xl space-y-2.5 sm:space-y-4">
+              <h1 className="font-editorial text-2xl sm:text-4xl lg:text-5xl font-medium text-[#FAF7F2] leading-[1.06] drop-shadow-sm">
                 L&apos;art du salon,
                 <br />
                 façonné à Dakar.
