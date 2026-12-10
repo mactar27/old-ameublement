@@ -42,7 +42,7 @@ export function HeroCarousel() {
 
   return (
     <section
-      className="relative w-full aspect-[3/2] sm:aspect-auto sm:h-[340px] lg:h-[400px] flex items-end sm:items-center overflow-hidden bg-[#F4E6D6]"
+      className="relative w-full aspect-[3/2] sm:aspect-auto sm:h-[460px] md:h-[540px] lg:h-[calc(100vh-74px)] lg:max-h-[760px] flex items-end sm:items-center overflow-hidden bg-[#F4E6D6]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -56,10 +56,8 @@ export function HeroCarousel() {
           <img
             src={slide.image}
             alt={slide.alt}
-            className={`h-full w-full ${
-              slide.isPoster
-                ? "object-contain object-center"
-                : "object-cover object-[center_58%]"
+            className={`h-full w-full object-cover ${
+              slide.isPoster ? "object-top" : "object-[center_58%]"
             }`}
           />
         </div>

@@ -33,7 +33,7 @@ export default function ContactPage() {
               Localisation
             </h2>
             <a
-              href="https://www.google.com/maps/search/?api=1&query=M%C3%A9dina+rue+25+angle+2+Dakar+S%C3%A9n%C3%A9gal"
+              href="https://www.google.com/maps/search/?api=1&query=MGHV%2B5VG+Dakar"
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm text-[#B85D3B] hover:underline"
@@ -43,8 +43,8 @@ export default function ContactPage() {
           </div>
           <div className="w-full h-80 sm:h-96 rounded-lg overflow-hidden border border-[#E2D9CC] bg-[#EFE9DF]">
             <iframe
-              title="Localisation OLD Ameublement — Médina, rue 25 angle 2, Dakar"
-              src="https://maps.google.com/maps?q=M%C3%A9dina%2C%20rue%2025%20angle%202%2C%20Dakar%2C%20S%C3%A9n%C3%A9gal&t=&z=16&ie=UTF8&iwloc=&output=embed"
+              title="Localisation OLD Ameublement — MGHV+5VG Dakar"
+              src="https://maps.google.com/maps?q=MGHV%2B5VG%20Dakar&t=&z=17&ie=UTF8&iwloc=&output=embed"
               className="w-full h-full border-0"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, ShoppingCart } from "lucide-react";
 import { formatFcfa } from "@/lib/pricing";
+import { isVideoUrl } from "@/lib/media";
 import { useCart } from "./CartContext";
 
 export interface ProductCardProps {
@@ -52,11 +53,20 @@ export function ProductCard({
       <Link href={`/produits/${slug}`} className="block">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#FAEDDD]/55">
           {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={name}
-              className="h-full w-full object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]"
-            />
+            isVideoUrl(imageUrl) ? (
+              <video
+                src={imageUrl}
+                muted
+                playsInline
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <img
+                src={imageUrl}
+                alt={name}
+                className="h-full w-full object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            )
           ) : (
             <div className="h-full w-full flex items-center justify-center p-4 text-center text-[11px] uppercase tracking-widest text-[#57534E]">
               Photographie à ajouter

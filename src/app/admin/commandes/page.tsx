@@ -13,6 +13,21 @@ export default async function AdminOrdersPage() {
   }
 
   const orders = await prisma.order.findMany({
+    include: {
+      items: {
+        include: {
+          product: {
+            select: {
+              slug: true,
+              images: { orderBy: { sortOrder: "asc" }, take: 1 },
+            },
+          },
+        },
+      },
+      paymentEvents: {
+        orderBy: { processedAt: "desc" },
+      },
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -25,8 +40,41 @@ export default async function AdminOrdersPage() {
         </h1>
         <AdminOrdersClient
           orders={orders.map((o) => ({
-            ...o,
+            id: o.id,
+            orderNumber: o.orderNumber,
+            customerName: o.customerName,
+            customerPhone: o.customerPhone,
+            deliveryAddress: o.deliveryAddress,
+            neighborhood: o.neighborhood,
+            city: o.city,
+            instructions: o.instructions,
+            totalFcfa: o.totalFcfa,
+            depositExpectedFcfa: o.depositExpectedFcfa,
+            depositPaidFcfa: o.depositPaidFcfa,
+            balanceRemainingFcfa: o.balanceRemainingFcfa,
+            wavePaymentRef: o.wavePaymentRef,
+            balancePaidAt: o.balancePaidAt ? o.balancePaidAt.toISOString() : null,
+            balancePaymentMethod: o.balancePaymentMethod,
+            status: o.status,
             createdAt: o.createdAt.toISOString(),
+            items: o.items.map((item) => ({
+              id: item.id,
+              productName: item.productName,
+              quantity: item.quantity,
+              unitPriceFcfa: item.unitPriceFcfa,
+              lineTotalFcfa: item.lineTotalFcfa,
+              selectedColor: item.selectedColor,
+              selectedFabric: item.selectedFabric,
+              customizationNotes: item.customizationNotes,
+              imageUrl: item.product?.images[0]?.url || null,
+            })),
+            paymentEvents: o.paymentEvents.map((ev) => ({
+              id: ev.id,
+              eventType: ev.eventType,
+              amountFcfa: ev.amountFcfa,
+              status: ev.status,
+              processedAt: ev.processedAt.toISOString(),
+            })),
           }))}
         />
       </main>

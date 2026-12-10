@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { ProductOrderForm } from "@/components/ProductOrderForm";
 import { prisma } from "@/lib/prisma";
 import { formatFcfa } from "@/lib/pricing";
+import { isVideoUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
@@ -40,11 +41,21 @@ export default async function ProductDetailPage(props: {
                   key={img.id}
                   className="rounded-xl border border-[#E2D9CC] bg-[#FAEDDD]/55 overflow-hidden"
                 >
-                  <img
-                    src={img.url}
-                    alt={img.altText || `${product.name} — vue ${idx + 1}`}
-                    className="w-full h-auto object-contain max-h-[540px] mx-auto p-3"
-                  />
+                  {isVideoUrl(img.url) ? (
+                    <video
+                      src={img.url}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="w-full max-h-[540px] mx-auto bg-black"
+                    />
+                  ) : (
+                    <img
+                      src={img.url}
+                      alt={img.altText || `${product.name} — vue ${idx + 1}`}
+                      className="w-full h-auto object-contain max-h-[540px] mx-auto p-3"
+                    />
+                  )}
                 </div>
               ))
             )}
