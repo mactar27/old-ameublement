@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin, Phone, User } from "lucide-react";
+import { CheckCircle2, MapPin, MessageCircle, Phone, Receipt, User } from "lucide-react";
 import { formatFcfa } from "@/lib/pricing";
 import { ORDER_STATUS_LABELS, ORDER_STATUS_LIST } from "@/lib/order-status";
 import { isVideoUrl } from "@/lib/media";
@@ -25,7 +25,16 @@ interface PaymentEventRow {
   eventType: string;
   amountFcfa: number;
   status: string;
+  receiptUrl: string | null;
   processedAt: string;
+}
+
+function formatWhatsAppNumber(rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, "");
+  if (digits.startsWith("221")) return digits;
+  if (digits.startsWith("00221")) return digits.slice(2);
+  if (digits.length === 9) return `221${digits}`;
+  return digits;
 }
 
 interface OrderRow {
@@ -83,6 +92,28 @@ export function AdminOrdersClient({ orders }: { orders: OrderRow[] }) {
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         setError(data.error || "Erreur lors de la mise à jour du statut.");
+      } else {
+        router.refresh();
+      }
+    } catch {
+      setError("Erreur réseau.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const validateDeposit = async (id: string) => {
+    setBusyId(id);
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/orders/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recordDepositPayment: true }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "Erreur lors de la validation de l'acompte.");
       } else {
         router.refresh();
       }
@@ -248,6 +279,28 @@ export function AdminOrdersClient({ orders }: { orders: OrderRow[] }) {
                       <strong>Note :</strong> {o.instructions}
                     </p>
                   )}
+
+                  <div className="pt-2 border-t border-[#E2D9CC] flex flex-wrap gap-2">
+                    <a
+                      href={`https://wa.me/${formatWhatsAppNumber(
+                        o.customerPhone
+                      )}?text=${encodeURIComponent(
+                        `Bonjour ${o.customerName}, nous vous contactons au sujet de votre commande ${o.orderNumber} chez OLD Ameublement.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 text-white px-3.5 py-1.5 text-xs font-medium hover:bg-emerald-800 transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      Contacter par WhatsApp
+                    </a>
+                    <a
+                      href={`sms:${o.customerPhone}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#4A3728] bg-white text-[#4A3728] px-3.5 py-1.5 text-xs font-medium hover:bg-[#EFE9DF] transition-colors"
+                    >
+                      SMS
+                    </a>
+                  </div>
                 </div>
 
                 {/* Meubles commandés avec image */}
@@ -337,16 +390,49 @@ export function AdminOrdersClient({ orders }: { orders: OrderRow[] }) {
                     </p>
                   )}
                   {o.paymentEvents.length > 0 && (
-                    <div className="pt-2 border-t border-[#E2D9CC] space-y-1">
+                    <div className="pt-2 border-t border-[#E2D9CC] space-y-2">
                       <p className="text-[11px] font-medium text-[#57534E]">
-                        Événements Wave :
+                        Reçus &amp; Paiements :
                       </p>
                       {o.paymentEvents.map((ev) => (
-                        <p key={ev.id} className="text-[11px] text-[#57534E]">
-                          {formatFcfa(ev.amountFcfa)} — {ev.status} (
-                          {formatDate(ev.processedAt)})
-                        </p>
+                        <div key={ev.id} className="space-y-1.5">
+                          <p className="text-[11px] text-[#57534E]">
+                            {ev.eventType === "RECEIPT_UPLOADED"
+                              ? "Capture reçu envoyée"
+                              : formatFcfa(ev.amountFcfa)}{" "}
+                            ({formatDate(ev.processedAt)})
+                          </p>
+                          {ev.receiptUrl && (
+                            <a
+                              href={ev.receiptUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 rounded-lg border border-[#E2D9CC] bg-white p-1.5 hover:border-[#4A3728]"
+                            >
+                              <img
+                                src={ev.receiptUrl}
+                                alt="Reçu client"
+                                className="h-14 w-14 rounded object-cover"
+                              />
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#4A3728] pr-1">
+                                <Receipt className="w-3.5 h-3.5" />
+                                Voir le reçu
+                              </span>
+                            </a>
+                          )}
+                        </div>
                       ))}
+                      {o.depositPaidFcfa === 0 && (
+                        <button
+                          type="button"
+                          disabled={busyId === o.id}
+                          onClick={() => validateDeposit(o.id)}
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-700 text-white px-3 py-1.5 text-xs font-medium hover:bg-emerald-800 transition-colors disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Valider l&apos;acompte ({formatFcfa(o.depositExpectedFcfa)})
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

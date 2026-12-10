@@ -18,6 +18,7 @@ const updateOrderSchema = z.object({
       "CANCELLED",
     ])
     .optional(),
+  recordDepositPayment: z.boolean().optional(),
   recordBalancePayment: z.boolean().optional(),
   balancePaymentMethod: z.string().min(2).optional(),
   balancePaidAt: z.string().optional(),
@@ -47,6 +48,13 @@ export async function PATCH(
   const updateData: Record<string, unknown> = {};
   if (parsed.data.status) {
     updateData.status = parsed.data.status;
+  }
+
+  if (parsed.data.recordDepositPayment) {
+    updateData.depositPaidFcfa = existing.depositExpectedFcfa;
+    if (existing.status === "AWAITING_PAYMENT" && !parsed.data.status) {
+      updateData.status = "DEPOSIT_PAID";
+    }
   }
 
   if (parsed.data.recordBalancePayment) {

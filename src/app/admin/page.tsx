@@ -113,16 +113,17 @@ export default async function AdminDashboardPage() {
   const historyRows: PaymentHistoryRow[] = [];
 
   for (const ev of paymentEvents) {
+    const isReceipt = ev.eventType === "RECEIPT_UPLOADED";
     historyRows.push({
       id: `wave-${ev.id}`,
       date: ev.processedAt,
       orderNumber: ev.order.orderNumber,
       customerName: ev.order.customerName,
       customerPhone: ev.order.customerPhone,
-      label: "Acompte Wave",
-      method: ev.eventType,
+      label: isReceipt ? "Reçu envoyé par le client" : "Acompte Wave",
+      method: isReceipt ? "Capture client" : ev.eventType,
       amountFcfa: ev.amountFcfa,
-      status: ev.status,
+      status: ev.status === "pending_review" ? "À vérifier" : ev.status,
     });
   }
 

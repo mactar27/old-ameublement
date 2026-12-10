@@ -68,13 +68,17 @@ export default async function AdminOrdersPage() {
               customizationNotes: item.customizationNotes,
               imageUrl: item.product?.images[0]?.url || null,
             })),
-            paymentEvents: o.paymentEvents.map((ev) => ({
-              id: ev.id,
-              eventType: ev.eventType,
-              amountFcfa: ev.amountFcfa,
-              status: ev.status,
-              processedAt: ev.processedAt.toISOString(),
-            })),
+            paymentEvents: o.paymentEvents.map((ev) => {
+              const payload = ev.rawPayload as { receiptUrl?: string } | null;
+              return {
+                id: ev.id,
+                eventType: ev.eventType,
+                amountFcfa: ev.amountFcfa,
+                status: ev.status,
+                receiptUrl: payload?.receiptUrl || null,
+                processedAt: ev.processedAt.toISOString(),
+              };
+            }),
           }))}
         />
       </main>

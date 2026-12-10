@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { OrderReceiptUploader } from "@/components/OrderReceiptUploader";
 import { prisma } from "@/lib/prisma";
 import { formatFcfa } from "@/lib/pricing";
 import { ORDER_STATUS_LABELS } from "@/lib/order-status";
@@ -18,12 +19,27 @@ export default async function OrderConfirmationPage(props: {
   ]);
   const order = await prisma.order.findUnique({
     where: { orderNumber },
-    include: { items: true },
+    include: {
+      items: true,
+      paymentEvents: {
+        where: { eventType: "RECEIPT_UPLOADED" },
+        orderBy: { processedAt: "desc" },
+      },
+    },
   });
 
   if (!order) {
     notFound();
   }
+
+  const initialReceipts = order.paymentEvents
+    .map((ev) => {
+      const payload = ev.rawPayload as { receiptUrl?: string } | null;
+      return payload?.receiptUrl
+        ? { id: ev.id, url: payload.receiptUrl }
+        : null;
+    })
+    .filter((r): r is { id: string; url: string } => Boolean(r));
 
   const isWaveError = sp.retour === "echec";
 
@@ -72,7 +88,15 @@ export default async function OrderConfirmationPage(props: {
           </div>
         )}
 
-        <div className="border border-[#E2D9CC] bg-white p-6 space-y-4 text-sm">
+        {order.status === "AWAITING_PAYMENT" && (
+          <OrderReceiptUploader
+            orderNumber={order.orderNumber}
+            depositExpectedFcfa={order.depositExpectedFcfa}
+            initialReceipts={initialReceipts}
+          />
+        )}
+
+        <div className="rounded-xl border border-[#E2D9CC] bg-white p-6 space-y-4 text-sm">
           <h2 className="font-editorial text-2xl text-[#1C1917]">Détails</h2>
           {order.items.map((item) => (
             <div
