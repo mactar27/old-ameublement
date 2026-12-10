@@ -3,7 +3,16 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { upload as blobUpload } from "@vercel/blob/client";
-import { FolderPlus, Pencil, Trash2, Upload, X } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  FolderPlus,
+  Pencil,
+  Plus,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import { formatFcfa } from "@/lib/pricing";
 import { isVideoUrl } from "@/lib/media";
 
@@ -41,6 +50,7 @@ export function AdminProductsClient({
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [priceFcfa, setPriceFcfa] = useState("");
@@ -60,6 +70,7 @@ export function AdminProductsClient({
 
   // Gestion des catégories & filtrage par catégorie
   const [activeCategoryId, setActiveCategoryId] = useState<string>("ALL");
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [categoryError, setCategoryError] = useState("");
@@ -77,6 +88,47 @@ export function AdminProductsClient({
       }))
       .filter((group) => activeCategoryId !== "ALL" || group.items.length > 0);
   }, [activeCategoryId, categories, initialProducts]);
+
+  const resetForm = () => {
+    setEditingId(null);
+    setName("");
+    setPriceFcfa("");
+    setCategoryId(categories[0]?.id || "");
+    setShortDescription("");
+    setDimensions("");
+    setColors("");
+    setFabrics("");
+    setCustomizable(false);
+    setIsAvailable(true);
+    setIsPublished(true);
+    setIsFeatured(false);
+    setImageUrls([]);
+    setError("");
+  };
+
+  const openCreateForm = () => {
+    resetForm();
+    setShowForm(true);
+  };
+
+  const startEdit = (p: Product) => {
+    setEditingId(p.id);
+    setName(p.name);
+    setPriceFcfa(String(p.priceFcfa));
+    setCategoryId(p.categoryId);
+    setShortDescription(p.shortDescription || "");
+    setDimensions(p.dimensions || "");
+    setColors(p.colors.join(", "));
+    setFabrics(p.fabrics.join(", "));
+    setCustomizable(p.customizable);
+    setIsAvailable(p.isAvailable);
+    setIsPublished(p.isPublished);
+    setIsFeatured(p.isFeatured);
+    setImageUrls(p.images.map((img) => img.url));
+    setError("");
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,6 +154,7 @@ export function AdminProductsClient({
       }
 
       setNewCategoryName("");
+      setShowCategoryForm(false);
       if (data.category?.id) {
         setCategoryId(data.category.id);
       }
@@ -113,43 +166,7 @@ export function AdminProductsClient({
     }
   };
 
-  const resetForm = () => {
-    setEditingId(null);
-    setName("");
-    setPriceFcfa("");
-    setCategoryId(categories[0]?.id || "");
-    setShortDescription("");
-    setDimensions("");
-    setColors("");
-    setFabrics("");
-    setCustomizable(false);
-    setIsAvailable(true);
-    setIsPublished(true);
-    setIsFeatured(false);
-    setImageUrls([]);
-    setError("");
-  };
-
-  const startEdit = (p: Product) => {
-    setEditingId(p.id);
-    setName(p.name);
-    setPriceFcfa(String(p.priceFcfa));
-    setCategoryId(p.categoryId);
-    setShortDescription(p.shortDescription || "");
-    setDimensions(p.dimensions || "");
-    setColors(p.colors.join(", "));
-    setFabrics(p.fabrics.join(", "));
-    setCustomizable(p.customizable);
-    setIsAvailable(p.isAvailable);
-    setIsPublished(p.isPublished);
-    setIsFeatured(p.isFeatured);
-    setImageUrls(p.images.map((img) => img.url));
-    setError("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const uploadSingleFile = async (file: File): Promise<string> => {
-    // Essayer d'abord l'upload direct Vercel Blob (supporte les vidéos > 4,5 Mo)
     try {
       const blob = await blobUpload(file.name, file, {
         access: "public",
@@ -157,7 +174,6 @@ export function AdminProductsClient({
       });
       return blob.url;
     } catch {
-      // Fallback sur la route serveur (dev local ou petit fichier)
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/admin/upload", {
@@ -276,6 +292,7 @@ export function AdminProductsClient({
       }
 
       resetForm();
+      setShowForm(false);
       setSaving(false);
       router.refresh();
     } catch {
@@ -312,280 +329,364 @@ export function AdminProductsClient({
     }
     if (editingId === p.id) {
       resetForm();
+      setShowForm(false);
     }
     router.refresh();
   };
 
   return (
-    <div className="space-y-12">
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-xl border border-[#E2D9CC] bg-white p-6 space-y-5"
-      >
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="font-editorial text-2xl text-[#1C1917]">
-            {editingId ? "Modifier le meuble" : "Ajouter un meuble"}
-          </h2>
-          {editingId && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className="text-xs text-[#57534E] hover:text-[#1C1917] underline"
-            >
-              Annuler la modification
-            </button>
-          )}
-        </div>
-
-        {error && (
-          <div className="rounded-lg border border-red-300 bg-red-50 text-red-800 px-4 py-2.5 text-sm">
-            {error}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <input
-            required
-            placeholder="Nom du modèle"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="rounded-lg border border-[#E2D9CC] px-3.5 py-2 text-sm focus:outline-none focus:border-[#4A3728]"
-          />
-          <input
-            required
-            type="number"
-            min={1000}
-            placeholder="Prix en FCFA (ex: 300000)"
-            value={priceFcfa}
-            onChange={(e) => setPriceFcfa(e.target.value)}
-            className="rounded-lg border border-[#E2D9CC] px-3.5 py-2 text-sm focus:outline-none focus:border-[#4A3728]"
-          />
-          <select
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="rounded-lg border border-[#E2D9CC] px-3.5 py-2 text-sm bg-white focus:outline-none focus:border-[#4A3728]"
-          >
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <textarea
-          rows={2}
-          placeholder="Description courte (facultatif)"
-          value={shortDescription}
-          onChange={(e) => setShortDescription(e.target.value)}
-          className="w-full rounded-lg border border-[#E2D9CC] px-3.5 py-2 text-sm focus:outline-none focus:border-[#4A3728]"
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <input
-            placeholder="Dimensions (facultatif)"
-            value={dimensions}
-            onChange={(e) => setDimensions(e.target.value)}
-            className="rounded-lg border border-[#E2D9CC] px-3.5 py-2 text-sm focus:outline-none focus:border-[#4A3728]"
-          />
-          <input
-            placeholder="Couleurs (séparées par des virgules)"
-            value={colors}
-            onChange={(e) => setColors(e.target.value)}
-            className="rounded-lg border border-[#E2D9CC] px-3.5 py-2 text-sm focus:outline-none focus:border-[#4A3728]"
-          />
-          <input
-            placeholder="Tissus (séparés par des virgules)"
-            value={fabrics}
-            onChange={(e) => setFabrics(e.target.value)}
-            className="rounded-lg border border-[#E2D9CC] px-3.5 py-2 text-sm focus:outline-none focus:border-[#4A3728]"
-          />
-        </div>
-
-        {/* Téléchargement photo ou vidéo */}
-        <div className="space-y-3">
-          <label className="block text-xs uppercase tracking-wider text-[#57534E]">
-            Photos &amp; vidéos du meuble
-          </label>
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
-            onChange={handleUpload}
-            className="hidden"
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={uploading}
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-full bg-[#EFE9DF] border border-[#E2D9CC] text-[#1C1917] px-5 py-2.5 text-sm font-medium hover:bg-[#E2D9CC] transition-colors disabled:opacity-50"
-            >
-              <Upload className="w-4 h-4 text-[#4A3728]" />
-              {uploading
-                ? "Téléchargement en cours..."
-                : "Télécharger une image ou vidéo"}
-            </button>
-            <span className="text-xs text-[#57534E]">
-              JPG, PNG, WebP (max 10 Mo) &bull; MP4, WebM, MOV (max 50 Mo)
-            </span>
-          </div>
-
-          {imageUrls.length > 0 && (
-            <div className="flex flex-wrap gap-3 pt-2">
-              {imageUrls.map((url) => (
-                <div
-                  key={url}
-                  className="relative h-20 w-24 rounded-lg border border-[#E2D9CC] bg-[#FAF7F2] overflow-hidden"
-                >
-                  {isVideoUrl(url) ? (
-                    <video
-                      src={url}
-                      muted
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <img
-                      src={url}
-                      alt="Aperçu"
-                      className="h-full w-full object-cover"
-                    />
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeMedia(url)}
-                    aria-label="Retirer ce média"
-                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#1C1917]/80 text-white flex items-center justify-center hover:bg-red-700"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-6 text-sm">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={customizable}
-              onChange={(e) => setCustomizable(e.target.checked)}
-            />
-            Modèle personnalisable
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={isAvailable}
-              onChange={(e) => setIsAvailable(e.target.checked)}
-            />
-            Disponible à la commande
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={isPublished}
-              onChange={(e) => setIsPublished(e.target.checked)}
-            />
-            Publié sur le site
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={isFeatured}
-              onChange={(e) => setIsFeatured(e.target.checked)}
-            />
-            Mettre en avant (Phare)
-          </label>
-        </div>
+    <div className="space-y-6">
+      {/* Barre d'actions rapide en haut */}
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => (showForm && !editingId ? setShowForm(false) : openCreateForm())}
+          className="inline-flex items-center gap-2 rounded-full bg-[#4A3728] text-[#FAF7F2] px-5 py-2.5 text-sm font-medium shadow-xs hover:bg-[#1C1917] transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+          Ajouter un meuble
+        </button>
 
         <button
-          type="submit"
-          disabled={saving || uploading}
-          className="rounded-full bg-[#4A3728] text-[#FAF7F2] px-6 py-2.5 text-sm font-medium hover:bg-[#1C1917] transition-colors disabled:opacity-50"
+          type="button"
+          onClick={() => setShowCategoryForm((v) => !v)}
+          className="inline-flex items-center gap-2 rounded-full border border-[#4A3728] bg-white text-[#4A3728] px-5 py-2.5 text-sm font-medium hover:bg-[#EFE9DF] transition-colors"
         >
-          {saving
-            ? "Enregistrement..."
-            : editingId
-            ? "Mettre à jour le meuble"
-            : "Enregistrer le meuble"}
+          <FolderPlus className="w-4 h-4" />
+          Nouvelle catégorie
         </button>
-      </form>
+      </div>
 
-      {/* Gestion & séparation par catégories */}
-      <section className="rounded-xl border border-[#E2D9CC] bg-white p-6 space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2D9CC] pb-4">
-          <div>
-            <h2 className="font-editorial text-2xl text-[#1C1917]">
-              Catégories &amp; Catalogue ({initialProducts.length})
+      {/* Formulaire ajout de catégorie */}
+      {showCategoryForm && (
+        <div className="rounded-xl border border-[#E2D9CC] bg-white p-5 space-y-3 shadow-xs">
+          <div className="flex items-center justify-between">
+            <h2 className="font-editorial text-xl text-[#1C1917]">
+              Créer une catégorie
             </h2>
-            <p className="text-xs text-[#57534E]">
-              Ajoutez des catégories et filtrez vos modèles par catégorie.
-            </p>
+            <button
+              type="button"
+              onClick={() => setShowCategoryForm(false)}
+              className="p-1 text-[#57534E] hover:text-[#1C1917]"
+              aria-label="Fermer"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
-          <form onSubmit={handleCreateCategory} className="flex items-center gap-2">
+          {categoryError && (
+            <div className="rounded-lg border border-red-300 bg-red-50 text-red-800 px-3 py-2 text-xs">
+              {categoryError}
+            </div>
+          )}
+
+          <form
+            onSubmit={handleCreateCategory}
+            className="flex flex-col sm:flex-row gap-2.5"
+          >
             <input
               type="text"
               required
               minLength={2}
-              placeholder="Nouvelle catégorie (ex: Tables basses)"
+              placeholder="Ex : Tables basses, Canapés d'angle..."
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              className="rounded-full border border-[#E2D9CC] bg-[#FAF7F2] px-4 py-2 text-sm w-64 focus:outline-none focus:border-[#4A3728]"
+              className="flex-1 rounded-lg border border-[#E2D9CC] bg-[#FAF7F2] px-4 py-2.5 text-sm focus:outline-none focus:border-[#4A3728]"
             />
             <button
               type="submit"
               disabled={creatingCategory}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#4A3728] text-[#FAF7F2] px-4 py-2 text-xs font-medium hover:bg-[#1C1917] transition-colors disabled:opacity-50"
+              className="rounded-full bg-[#4A3728] text-[#FAF7F2] px-6 py-2.5 text-sm font-medium hover:bg-[#1C1917] transition-colors disabled:opacity-50"
             >
-              <FolderPlus className="w-3.5 h-3.5" />
-              {creatingCategory ? "Ajout..." : "Ajouter"}
+              {creatingCategory ? "Création..." : "Créer la catégorie"}
             </button>
           </form>
         </div>
+      )}
 
-        {categoryError && (
-          <div className="rounded-lg border border-red-300 bg-red-50 text-red-800 px-4 py-2 text-sm">
-            {categoryError}
+      {/* Formulaire Ajouter / Modifier un meuble */}
+      {showForm && (
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-xl border border-[#E2D9CC] bg-white p-5 sm:p-6 space-y-5 shadow-xs"
+        >
+          <div className="flex items-center justify-between gap-4 border-b border-[#E2D9CC] pb-3">
+            <h2 className="font-editorial text-2xl text-[#1C1917]">
+              {editingId ? "Modifier le meuble" : "Nouveau meuble"}
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                resetForm();
+                setShowForm(false);
+              }}
+              className="inline-flex items-center gap-1 text-xs text-[#57534E] hover:text-[#1C1917]"
+            >
+              <X className="w-4 h-4" />
+              Fermer
+            </button>
           </div>
-        )}
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveCategoryId("ALL")}
-            className={`rounded-full px-4 py-1.5 text-xs font-medium border transition-colors ${
-              activeCategoryId === "ALL"
-                ? "bg-[#4A3728] text-[#FAF7F2] border-[#4A3728]"
-                : "bg-[#FAF7F2] border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
-            }`}
-          >
-            Toutes ({initialProducts.length})
-          </button>
-          {categories.map((cat) => {
-            const count = initialProducts.filter(
-              (p) => p.categoryId === cat.id
-            ).length;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setActiveCategoryId(cat.id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-medium border transition-colors ${
-                  activeCategoryId === cat.id
-                    ? "bg-[#4A3728] text-[#FAF7F2] border-[#4A3728]"
-                    : "bg-[#FAF7F2] border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
-                }`}
+          {error && (
+            <div className="rounded-lg border border-red-300 bg-red-50 text-red-800 px-4 py-2.5 text-sm">
+              {error}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-[#57534E] mb-1">
+                Nom du modèle *
+              </label>
+              <input
+                required
+                placeholder="Ex : Modèle Dakar 16"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-lg border border-[#E2D9CC] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A3728]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#57534E] mb-1">
+                Prix en FCFA *
+              </label>
+              <input
+                required
+                type="number"
+                min={1000}
+                placeholder="Ex : 450000"
+                value={priceFcfa}
+                onChange={(e) => setPriceFcfa(e.target.value)}
+                className="w-full rounded-lg border border-[#E2D9CC] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A3728]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#57534E] mb-1">
+                Catégorie *
+              </label>
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full rounded-lg border border-[#E2D9CC] px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-[#4A3728]"
               >
-                {cat.name} ({count})
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#57534E] mb-1">
+              Description (facultatif)
+            </label>
+            <textarea
+              rows={2}
+              placeholder="Décrivez le confort, la structure, les finitions..."
+              value={shortDescription}
+              onChange={(e) => setShortDescription(e.target.value)}
+              className="w-full rounded-lg border border-[#E2D9CC] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A3728]"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-[#57534E] mb-1">
+                Dimensions
+              </label>
+              <input
+                placeholder="Ex : 3m x 2m"
+                value={dimensions}
+                onChange={(e) => setDimensions(e.target.value)}
+                className="w-full rounded-lg border border-[#E2D9CC] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A3728]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#57534E] mb-1">
+                Couleurs disponibles
+              </label>
+              <input
+                placeholder="Beige, Marron, Noir"
+                value={colors}
+                onChange={(e) => setColors(e.target.value)}
+                className="w-full rounded-lg border border-[#E2D9CC] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A3728]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#57534E] mb-1">
+                Tissus disponibles
+              </label>
+              <input
+                placeholder="Velours, Cuir, Lin"
+                value={fabrics}
+                onChange={(e) => setFabrics(e.target.value)}
+                className="w-full rounded-lg border border-[#E2D9CC] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A3728]"
+              />
+            </div>
+          </div>
+
+          {/* Téléchargement photo ou vidéo */}
+          <div className="space-y-3 rounded-lg bg-[#FAF7F2] border border-[#E2D9CC] p-4">
+            <label className="block text-xs font-medium uppercase tracking-wider text-[#57534E]">
+              Photos &amp; vidéos du meuble
+            </label>
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+              onChange={handleUpload}
+              className="hidden"
+            />
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-2 rounded-full bg-white border border-[#4A3728] text-[#4A3728] px-5 py-2 text-sm font-medium hover:bg-[#EFE9DF] transition-colors disabled:opacity-50"
+              >
+                <Upload className="w-4 h-4" />
+                {uploading
+                  ? "Téléchargement..."
+                  : "Télécharger photo ou vidéo"}
               </button>
-            );
-          })}
-        </div>
-      </section>
+              <span className="text-xs text-[#57534E]">
+                JPG, PNG, WebP (10 Mo) &bull; MP4, WebM, MOV (50 Mo)
+              </span>
+            </div>
+
+            {imageUrls.length > 0 && (
+              <div className="flex flex-wrap gap-3 pt-1">
+                {imageUrls.map((url) => (
+                  <div
+                    key={url}
+                    className="relative h-20 w-24 rounded-lg border border-[#E2D9CC] bg-white overflow-hidden"
+                  >
+                    {isVideoUrl(url) ? (
+                      <video
+                        src={url}
+                        muted
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={url}
+                        alt="Aperçu"
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeMedia(url)}
+                      aria-label="Retirer ce média"
+                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#1C1917]/80 text-white flex items-center justify-center hover:bg-red-700"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-4 text-sm">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={customizable}
+                onChange={(e) => setCustomizable(e.target.checked)}
+              />
+              Personnalisable
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={isAvailable}
+                onChange={(e) => setIsAvailable(e.target.checked)}
+              />
+              Disponible
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={isPublished}
+                onChange={(e) => setIsPublished(e.target.checked)}
+              />
+              Publié sur le site
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(e) => setIsFeatured(e.target.checked)}
+              />
+              Modèle phare
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="submit"
+              disabled={saving || uploading}
+              className="rounded-full bg-[#4A3728] text-[#FAF7F2] px-7 py-3 text-sm font-medium hover:bg-[#1C1917] transition-colors disabled:opacity-50"
+            >
+              {saving
+                ? "Enregistrement..."
+                : editingId
+                ? "Enregistrer les modifications"
+                : "Enregistrer le meuble"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                resetForm();
+                setShowForm(false);
+              }}
+              className="rounded-full border border-[#E2D9CC] px-5 py-3 text-sm text-[#57534E] hover:text-[#1C1917]"
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Filtre par catégorie */}
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        <button
+          type="button"
+          onClick={() => setActiveCategoryId("ALL")}
+          className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium border transition-colors ${
+            activeCategoryId === "ALL"
+              ? "bg-[#4A3728] text-[#FAF7F2] border-[#4A3728]"
+              : "bg-white border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
+          }`}
+        >
+          Toutes ({initialProducts.length})
+        </button>
+        {categories.map((cat) => {
+          const count = initialProducts.filter(
+            (p) => p.categoryId === cat.id
+          ).length;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setActiveCategoryId(cat.id)}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium border transition-colors ${
+                activeCategoryId === cat.id
+                  ? "bg-[#4A3728] text-[#FAF7F2] border-[#4A3728]"
+                  : "bg-white border-[#E2D9CC] text-[#1C1917] hover:border-[#4A3728]"
+              }`}
+            >
+              {cat.name} ({count})
+            </button>
+          );
+        })}
+      </div>
 
       {/* Liste des produits séparés par catégorie */}
       {groupedProducts.length === 0 ? (
@@ -593,17 +694,17 @@ export function AdminProductsClient({
           Aucun modèle dans cette catégorie pour le moment.
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-6">
           {groupedProducts.map(({ category, items }) => (
-            <div
+            <section
               key={category.id}
               className="rounded-xl border border-[#E2D9CC] bg-white overflow-hidden"
             >
-              <div className="bg-[#EFE9DF]/60 border-b border-[#E2D9CC] px-5 py-3 flex items-center justify-between">
-                <h3 className="font-editorial text-xl text-[#1C1917]">
+              <div className="bg-[#EFE9DF]/70 border-b border-[#E2D9CC] px-4 sm:px-5 py-3 flex items-center justify-between">
+                <h3 className="font-editorial text-lg sm:text-xl text-[#1C1917]">
                   {category.name}
                 </h3>
-                <span className="text-xs text-[#57534E]">
+                <span className="text-xs font-medium text-[#4A3728]">
                   {items.length} modèle{items.length > 1 ? "s" : ""}
                 </span>
               </div>
@@ -613,103 +714,196 @@ export function AdminProductsClient({
                   Aucun modèle enregistré dans cette catégorie.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left">
-                    <thead className="border-b border-[#E2D9CC] text-xs uppercase text-[#57534E]">
-                      <tr>
-                        <th className="p-4">Modèle</th>
-                        <th className="p-4">Prix</th>
-                        <th className="p-4">Statut</th>
-                        <th className="p-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E2D9CC]">
-                      {items.map((p) => {
-                        const thumb = p.images[0]?.url;
-                        return (
-                          <tr key={p.id}>
-                            <td className="p-4">
-                              <div className="flex items-center gap-3">
-                                <div className="h-12 w-14 shrink-0 rounded-md bg-[#FAF7F2] border border-[#E2D9CC] overflow-hidden flex items-center justify-center">
-                                  {thumb ? (
-                                    isVideoUrl(thumb) ? (
-                                      <video
-                                        src={thumb}
-                                        muted
-                                        className="h-full w-full object-cover"
-                                      />
-                                    ) : (
-                                      <img
-                                        src={thumb}
-                                        alt={p.name}
-                                        className="h-full w-full object-contain p-0.5"
-                                      />
-                                    )
-                                  ) : (
-                                    <span className="text-[10px] text-[#57534E]">
-                                      —
-                                    </span>
-                                  )}
-                                </div>
-                                <div>
-                                  <p className="font-medium text-[#1C1917]">
-                                    {p.name}
-                                  </p>
-                                  {p.isFeatured && (
-                                    <span className="text-[10px] uppercase tracking-wider text-[#B85D3B]">
-                                      Modèle phare
-                                    </span>
-                                  )}
-                                </div>
+                <>
+                  {/* Vue Mobile : cartes complètes sans débordement */}
+                  <div className="md:hidden divide-y divide-[#E2D9CC]">
+                    {items.map((p) => {
+                      const thumb = p.images[0]?.url;
+                      return (
+                        <div key={p.id} className="p-4 space-y-3">
+                          <div className="flex items-center gap-3">
+                            <div className="h-16 w-20 shrink-0 rounded-lg bg-[#FAF7F2] border border-[#E2D9CC] overflow-hidden flex items-center justify-center">
+                              {thumb ? (
+                                isVideoUrl(thumb) ? (
+                                  <video
+                                    src={thumb}
+                                    muted
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <img
+                                    src={thumb}
+                                    alt={p.name}
+                                    className="h-full w-full object-contain p-1"
+                                  />
+                                )
+                              ) : (
+                                <span className="text-[10px] text-[#57534E]">
+                                  —
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="font-medium text-[#1C1917] leading-snug">
+                                  {p.name}
+                                </p>
+                                <span
+                                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                                    p.isPublished
+                                      ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                      : "bg-[#EFE9DF] text-[#57534E]"
+                                  }`}
+                                >
+                                  {p.isPublished ? "Publié" : "Brouillon"}
+                                </span>
                               </div>
-                            </td>
-                            <td className="p-4 whitespace-nowrap">
-                              {formatFcfa(p.priceFcfa)}
-                            </td>
-                            <td className="p-4">
-                              <span
-                                className={`inline-block rounded-full px-2.5 py-0.5 text-xs ${
-                                  p.isPublished
-                                    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                                    : "bg-[#EFE9DF] text-[#57534E]"
-                                }`}
-                              >
-                                {p.isPublished ? "Publié" : "Brouillon"}
-                              </span>
-                            </td>
-                            <td className="p-4 text-right space-x-3 whitespace-nowrap">
-                              <button
-                                type="button"
-                                onClick={() => startEdit(p)}
-                                className="inline-flex items-center gap-1 text-xs text-[#1C1917] hover:text-[#B85D3B]"
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                                Modifier
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => togglePublish(p)}
-                                className="text-xs text-[#4A3728] hover:underline"
-                              >
-                                {p.isPublished ? "Dépublier" : "Publier"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => deleteProduct(p)}
-                                className="inline-flex items-center gap-1 text-xs text-red-700 hover:underline"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                Supprimer
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                              <p className="text-sm font-semibold text-[#B85D3B] mt-1">
+                                {formatFcfa(p.priceFcfa)}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => startEdit(p)}
+                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#E2D9CC] bg-[#FAF7F2] py-2 text-xs font-medium text-[#1C1917]"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                              Modifier
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => togglePublish(p)}
+                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#E2D9CC] bg-[#FAF7F2] py-2 text-xs font-medium text-[#4A3728]"
+                            >
+                              {p.isPublished ? (
+                                <>
+                                  <EyeOff className="w-3.5 h-3.5" />
+                                  Masquer
+                                </>
+                              ) : (
+                                <>
+                                  <Eye className="w-3.5 h-3.5" />
+                                  Publier
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteProduct(p)}
+                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-red-50/60 py-2 text-xs font-medium text-red-700"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Supprimer
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Vue Desktop : tableau complet */}
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full text-sm text-left">
+                      <thead className="border-b border-[#E2D9CC] text-xs uppercase text-[#57534E]">
+                        <tr>
+                          <th className="p-4">Modèle</th>
+                          <th className="p-4">Prix</th>
+                          <th className="p-4">Statut</th>
+                          <th className="p-4 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E2D9CC]">
+                        {items.map((p) => {
+                          const thumb = p.images[0]?.url;
+                          return (
+                            <tr key={p.id}>
+                              <td className="p-4">
+                                <div className="flex items-center gap-3">
+                                  <div className="h-12 w-14 shrink-0 rounded-md bg-[#FAF7F2] border border-[#E2D9CC] overflow-hidden flex items-center justify-center">
+                                    {thumb ? (
+                                      isVideoUrl(thumb) ? (
+                                        <video
+                                          src={thumb}
+                                          muted
+                                          className="h-full w-full object-cover"
+                                        />
+                                      ) : (
+                                        <img
+                                          src={thumb}
+                                          alt={p.name}
+                                          className="h-full w-full object-contain p-0.5"
+                                        />
+                                      )
+                                    ) : (
+                                      <span className="text-[10px] text-[#57534E]">
+                                        —
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div>
+                                    <p className="font-medium text-[#1C1917]">
+                                      {p.name}
+                                    </p>
+                                    {p.isFeatured && (
+                                      <span className="text-[10px] uppercase tracking-wider text-[#B85D3B]">
+                                        Modèle phare
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="p-4 whitespace-nowrap font-medium text-[#4A3728]">
+                                {formatFcfa(p.priceFcfa)}
+                              </td>
+                              <td className="p-4">
+                                <span
+                                  className={`inline-block rounded-full px-2.5 py-0.5 text-xs ${
+                                    p.isPublished
+                                      ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                      : "bg-[#EFE9DF] text-[#57534E]"
+                                  }`}
+                                >
+                                  {p.isPublished ? "Publié" : "Brouillon"}
+                                </span>
+                              </td>
+                              <td className="p-4 text-right space-x-3 whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={() => startEdit(p)}
+                                  className="inline-flex items-center gap-1 text-xs text-[#1C1917] hover:text-[#B85D3B]"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                  Modifier
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => togglePublish(p)}
+                                  className="text-xs text-[#4A3728] hover:underline"
+                                >
+                                  {p.isPublished ? "Dépublier" : "Publier"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteProduct(p)}
+                                  className="inline-flex items-center gap-1 text-xs text-red-700 hover:underline"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  Supprimer
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
-            </div>
+            </section>
           ))}
         </div>
       )}

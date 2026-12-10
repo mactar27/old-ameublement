@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -157,86 +156,80 @@ export default async function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-[#FAF7F2]">
       <AdminNav />
-      <main className="max-w-7xl mx-auto px-5 sm:px-8 py-10 space-y-10">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-editorial text-3xl text-[#1C1917]">
             Tableau de bord
           </h1>
-          <div className="flex gap-3 text-xs">
-            <Link
-              href="/admin/commandes"
-              className="rounded-full bg-[#4A3728] text-[#FAF7F2] px-4 py-2 hover:bg-[#1C1917] transition-colors"
-            >
-              Voir les commandes
-            </Link>
-            <Link
-              href="/admin/produits"
-              className="rounded-full border border-[#4A3728] text-[#4A3728] px-4 py-2 hover:bg-[#EFE9DF] transition-colors"
-            >
-              Gérer les produits
-            </Link>
-          </div>
         </div>
 
         {/* Bilan mensuel et annuel */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-xl border border-[#E2D9CC] bg-white p-6 space-y-4">
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="rounded-xl border border-[#E2D9CC] bg-white p-5 sm:p-6 space-y-4">
             <div className="flex items-baseline justify-between border-b border-[#E2D9CC] pb-3">
               <h2 className="font-editorial text-2xl text-[#1C1917]">
                 Bilan du mois
               </h2>
-              <span className="text-xs uppercase tracking-wider text-[#B85D3B] capitalize">
+              <span className="text-xs font-medium uppercase tracking-wider text-[#B85D3B] capitalize">
                 {monthLabel}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <p className="text-xs text-[#57534E]">Ventes totales</p>
-                <p className="text-xl font-semibold text-[#1C1917]">
+              <div className="rounded-lg bg-[#FAF7F2] p-3.5 border border-[#E2D9CC]/70">
+                <p className="text-[11px] uppercase tracking-wider text-[#57534E]">
+                  Ventes totales
+                </p>
+                <p className="text-lg sm:text-xl font-semibold text-[#1C1917] mt-1">
                   {formatFcfa(monthStats.revenue)}
                 </p>
                 <p className="text-xs text-[#57534E] mt-0.5">
                   {monthStats.count} commande{monthStats.count > 1 ? "s" : ""}
                 </p>
               </div>
-              <div>
-                <p className="text-xs text-[#57534E]">Encaissé (acomptes + soldes)</p>
-                <p className="text-xl font-semibold text-[#4A3728]">
+              <div className="rounded-lg bg-[#FAF7F2] p-3.5 border border-[#E2D9CC]/70">
+                <p className="text-[11px] uppercase tracking-wider text-[#57534E]">
+                  Encaissé
+                </p>
+                <p className="text-lg sm:text-xl font-semibold text-[#4A3728] mt-1">
                   {formatFcfa(monthStats.collected)}
                 </p>
                 <p className="text-xs text-[#B85D3B] mt-0.5">
-                  Reste à encaisser : {formatFcfa(monthStats.balance)}
+                  Reste : {formatFcfa(monthStats.balance)}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E2D9CC] bg-white p-6 space-y-4">
+          <div className="rounded-xl border border-[#E2D9CC] bg-white p-5 sm:p-6 space-y-4">
             <div className="flex items-baseline justify-between border-b border-[#E2D9CC] pb-3">
               <h2 className="font-editorial text-2xl text-[#1C1917]">
                 Bilan de l&apos;année
               </h2>
-              <span className="text-xs uppercase tracking-wider text-[#B85D3B]">
+              <span className="text-xs font-medium uppercase tracking-wider text-[#B85D3B]">
                 {now.getFullYear()}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <p className="text-xs text-[#57534E]">Ventes totales</p>
-                <p className="text-xl font-semibold text-[#1C1917]">
+              <div className="rounded-lg bg-[#FAF7F2] p-3.5 border border-[#E2D9CC]/70">
+                <p className="text-[11px] uppercase tracking-wider text-[#57534E]">
+                  Ventes totales
+                </p>
+                <p className="text-lg sm:text-xl font-semibold text-[#1C1917] mt-1">
                   {formatFcfa(yearStats.revenue)}
                 </p>
                 <p className="text-xs text-[#57534E] mt-0.5">
                   {yearStats.count} commande{yearStats.count > 1 ? "s" : ""}
                 </p>
               </div>
-              <div>
-                <p className="text-xs text-[#57534E]">Encaissé (acomptes + soldes)</p>
-                <p className="text-xl font-semibold text-[#4A3728]">
+              <div className="rounded-lg bg-[#FAF7F2] p-3.5 border border-[#E2D9CC]/70">
+                <p className="text-[11px] uppercase tracking-wider text-[#57534E]">
+                  Encaissé
+                </p>
+                <p className="text-lg sm:text-xl font-semibold text-[#4A3728] mt-1">
                   {formatFcfa(yearStats.collected)}
                 </p>
                 <p className="text-xs text-[#B85D3B] mt-0.5">
-                  Reste à encaisser : {formatFcfa(yearStats.balance)}
+                  Reste : {formatFcfa(yearStats.balance)}
                 </p>
               </div>
             </div>
