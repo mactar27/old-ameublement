@@ -126,10 +126,12 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(
-      /\/+$/,
-      ""
-    );
+    const siteUrl = (
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : req.nextUrl.origin)
+    ).replace(/\/+$/, "");
     const waveResult = await createWaveCheckoutSession({
       orderNumber: order.orderNumber,
       amountFcfa: order.depositExpectedFcfa,

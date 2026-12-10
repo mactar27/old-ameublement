@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { prisma } from "@/lib/prisma";
+import { isVideoUrl } from "@/lib/media";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -32,13 +33,22 @@ export default async function RealisationsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {products.map((p) => (
               <Link key={p.id} href={`/produits/${p.slug}`} className="group block">
-                <div className="aspect-[4/3] bg-[#EFE9DF] overflow-hidden">
+                <div className="aspect-[4/3] rounded-xl border border-[#E2D9CC] bg-[#EFE9DF] overflow-hidden">
                   {p.images[0]?.url ? (
-                    <img
-                      src={p.images[0].url}
-                      alt={p.name}
-                      className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
-                    />
+                    isVideoUrl(p.images[0].url) ? (
+                      <video
+                        src={p.images[0].url}
+                        muted
+                        playsInline
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={p.images[0].url}
+                        alt={p.name}
+                        className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                      />
+                    )
                   ) : null}
                 </div>
                 <p className="mt-3 font-editorial text-xl text-[#1C1917]">

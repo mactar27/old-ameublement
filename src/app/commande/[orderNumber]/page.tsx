@@ -10,8 +10,12 @@ export const dynamic = "force-dynamic";
 
 export default async function OrderConfirmationPage(props: {
   params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<{ retour?: string }>;
 }) {
-  const { orderNumber } = await props.params;
+  const [{ orderNumber }, sp] = await Promise.all([
+    props.params,
+    props.searchParams,
+  ]);
   const order = await prisma.order.findUnique({
     where: { orderNumber },
     include: { items: true },
@@ -20,6 +24,8 @@ export default async function OrderConfirmationPage(props: {
   if (!order) {
     notFound();
   }
+
+  const isWaveError = sp.retour === "echec";
 
   return (
     <>
@@ -41,10 +47,28 @@ export default async function OrderConfirmationPage(props: {
         </div>
 
         {order.status === "AWAITING_PAYMENT" && (
-          <div className="border border-[#B85D3B]/40 bg-[#EFE9DF] p-5 text-sm text-[#1C1917]">
-            En attente de confirmation du paiement Wave de{" "}
-            <strong>{formatFcfa(order.depositExpectedFcfa)}</strong>. La
-            commande sera confirmée automatiquement dès validation par Wave.
+          <div className="rounded-xl border border-[#B85D3B]/40 bg-[#EFE9DF] p-5 text-sm text-[#1C1917]">
+            {isWaveError ? (
+              <>
+                Le paiement Wave de{" "}
+                <strong>{formatFcfa(order.depositExpectedFcfa)}</strong> n&apos;a pas
+                abouti ou a été annulé. Notre équipe reste joignable pour
+                finaliser votre acompte.
+              </>
+            ) : order.waveCheckoutId ? (
+              <>
+                En attente de confirmation du paiement Wave de{" "}
+                <strong>{formatFcfa(order.depositExpectedFcfa)}</strong>. La
+                commande sera confirmée automatiquement dès validation par Wave.
+              </>
+            ) : (
+              <>
+                Votre commande est bien enregistrée (acompte de 50 % :{" "}
+                <strong>{formatFcfa(order.depositExpectedFcfa)}</strong>). Notre
+                atelier vous contactera très rapidement pour confirmer le
+                règlement et lancer la fabrication.
+              </>
+            )}
           </div>
         )}
 
