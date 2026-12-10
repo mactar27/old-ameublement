@@ -68,13 +68,15 @@ export default function AdminLoginPage() {
             <input
               required
               autoFocus
-              type="password"
+              type="tel"
               inputMode="numeric"
               pattern="[0-9]*"
               autoComplete="one-time-code"
+              maxLength={12}
               placeholder="••••••"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              style={{ WebkitTextSecurity: "disc" } as React.CSSProperties}
               className="w-full rounded-lg border border-[#E2D9CC] px-4 py-3 text-center text-xl tracking-[0.4em] focus:outline-none focus:border-[#4A3728]"
             />
           </div>
