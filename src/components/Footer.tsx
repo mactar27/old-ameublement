@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { OldLogo } from "./OldLogo";
+import { WhatsAppFloat } from "./WhatsAppFloat";
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-[#4A3728] text-[#FAF7F2]">
+    <>
+      <WhatsAppFloat />
+      <footer className="mt-auto bg-[#4A3728] text-[#FAF7F2]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm text-[#FAF7F2]/80">
         <div className="space-y-3">
           <OldLogo variant="light" showTagline={false} />
@@ -61,5 +64,6 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

@@ -16,10 +16,44 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
 });
 
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://www.old-ameublement.com")
+).replace(/\/+$/, "");
+
 export const metadata: Metadata = {
-  title: "OLD Ameublement — Salons & Fauteuils sur mesure à Dakar",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "OLD Ameublement — Salons & Fauteuils sur mesure à Dakar",
+    template: "%s | OLD Ameublement",
+  },
   description:
     "Fabrication artisanale et vente de fauteuils, canapés et salons haut de gamme à Dakar, Sénégal. Médina, rue 25 angle 2.",
+  openGraph: {
+    type: "website",
+    locale: "fr_SN",
+    siteName: "OLD Ameublement",
+    title: "OLD Ameublement — Salons & Fauteuils sur mesure à Dakar",
+    description:
+      "Salons, canapés et fauteuils fabriqués sur mesure à Dakar. Acompte 50 % à la commande, solde à la livraison.",
+    images: [
+      {
+        url: "/images/hero-dakar-15.jpg",
+        width: 1024,
+        height: 682,
+        alt: "OLD Ameublement — Salons sur mesure à Dakar",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "OLD Ameublement — Salons & Fauteuils sur mesure à Dakar",
+    description:
+      "Fabrication artisanale et vente de fauteuils, canapés et salons haut de gamme à Dakar.",
+    images: ["/images/hero-dakar-15.jpg"],
+  },
 };
 
 export default function RootLayout({

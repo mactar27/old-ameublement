@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -7,6 +8,40 @@ import { formatFcfa } from "@/lib/pricing";
 import { isVideoUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await props.params;
+  const product = await prisma.product.findFirst({
+    where: { slug, isPublished: true },
+    include: {
+      category: true,
+      images: { orderBy: { sortOrder: "asc" } },
+    },
+  });
+
+  if (!product) {
+    return { title: "Modèle introuvable" };
+  }
+
+  const firstImage = product.images.find((img) => !isVideoUrl(img.url))?.url;
+  const title = `${product.name} — ${formatFcfa(product.priceFcfa)}`;
+  const description =
+    product.shortDescription ||
+    `${product.category.name} fabriqué sur mesure à Dakar par OLD Ameublement. Acompte 50 % à la commande.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      ...(firstImage ? { images: [{ url: firstImage, alt: product.name }] } : {}),
+    },
+  };
+}
 
 export default async function ProductDetailPage(props: {
   params: Promise<{ slug: string }>;
