@@ -33,7 +33,7 @@ export function ProductGallery({
   return (
     <div className="space-y-3">
       {/* Grand visuel principal */}
-      <div className="relative aspect-[4/3] sm:aspect-square lg:aspect-[4/3] w-full rounded-2xl border border-[#E2D9CC] bg-[#FAF1E4] overflow-hidden">
+      <div className="relative aspect-[4/3] w-full rounded-2xl border border-[#E2D9CC] bg-white overflow-hidden">
         {currentIsVideo ? (
           <video
             key={current.url}
@@ -47,7 +47,7 @@ export function ProductGallery({
           <img
             src={current.url}
             alt={current.altText || `${productName} — vue ${activeIndex + 1}`}
-            className="h-full w-full object-cover object-center"
+            className="h-full w-full object-contain object-center"
           />
         )}
       </div>
@@ -64,7 +64,7 @@ export function ProductGallery({
                 type="button"
                 onClick={() => setActiveIndex(idx)}
                 aria-label={`Afficher la vue ${idx + 1}`}
-                className={`relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#FAF1E4] transition-all ${
+                className={`relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-white transition-all ${
                   isActive
                     ? "ring-2 ring-[#B85D3B] ring-offset-2 ring-offset-[#FAF7F2]"
                     : "border border-[#E2D9CC] opacity-80 hover:opacity-100"
@@ -86,7 +86,7 @@ export function ProductGallery({
                   <img
                     src={item.url}
                     alt={item.altText || `${productName} miniature ${idx + 1}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain p-0.5"
                   />
                 )}
               </button>
