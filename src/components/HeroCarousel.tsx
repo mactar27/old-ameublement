@@ -37,7 +37,7 @@ export function HeroCarousel() {
 
   return (
     <section
-      className="relative w-full aspect-[3/2] sm:aspect-auto sm:h-[420px] md:h-[480px] lg:h-[540px] flex items-center overflow-hidden bg-[#2C2119]"
+      className="relative w-full aspect-[3/2] sm:aspect-auto sm:h-[460px] md:h-[540px] lg:h-[calc(100vh-74px)] lg:min-h-[620px] flex items-center overflow-hidden bg-[#2C2119]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -49,7 +49,7 @@ export function HeroCarousel() {
           loading={idx === 0 ? "eager" : "lazy"}
           decoding="async"
           fetchPriority={idx === 0 ? "high" : "low"}
-          className={`absolute inset-0 h-full w-full object-cover object-[center_55%] transition-opacity duration-500 ${
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ${
             idx === active ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         />
