@@ -15,7 +15,14 @@ export default async function CollectionsPage(props: {
   const onlyAvailable = searchParams.dispo === "1";
 
   const [categories, products] = await Promise.all([
-    prisma.category.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.category.findMany({
+      where: {
+        products: {
+          some: { isPublished: true },
+        },
+      },
+      orderBy: { sortOrder: "asc" },
+    }),
     prisma.product.findMany({
       where: {
         isPublished: true,
