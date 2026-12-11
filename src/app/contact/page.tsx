@@ -41,8 +41,13 @@ export default function ContactPage() {
               href="https://wa.me/221784407584"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block rounded-full bg-emerald-700 text-white px-4 py-1.5 text-xs font-medium hover:bg-emerald-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-white border border-[#E2D9CC] text-[#1C1917] px-4 py-2 text-xs font-medium shadow-xs hover:border-[#25D366] transition-colors"
             >
+              <img
+                src="/images/whatsapp.png"
+                alt="WhatsApp"
+                className="w-4 h-4 object-contain"
+              />
               Écrire sur WhatsApp
             </a>
           </div>
