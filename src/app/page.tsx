@@ -106,11 +106,13 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="col-span-5 sm:col-span-5 h-full min-h-[160px] sm:min-h-[260px] relative">
+              <div className="col-span-5 sm:col-span-5 h-full min-h-[160px] sm:min-h-[260px] relative bg-white">
                 <img
-                  src="/images/quality-chair.jpg"
+                  src="/images/products/modele-12/armchair.jpg"
                   alt="Fauteuil artisanal OLD Ameublement"
-                  className="absolute inset-0 h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-center"
                 />
                 <div
                   className="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#EAE0CD] to-transparent"
