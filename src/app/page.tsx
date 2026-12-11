@@ -10,11 +10,11 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 const CATEGORY_SHOWCASE_IMAGES: Record<string, string> = {
-  "salons-d-angle": "/images/hero-2.jpg",
-  "salons-modernes": "/images/hero-1.jpg",
-  "salons-classiques": "/images/studio-classic.jpg",
-  "fauteuils-individuels": "/images/cat-fauteuils.jpg",
-  "modeles-personnalises": "/images/hero-3.jpg",
+  "salons-d-angle": "/images/products/modele-14/main.jpg",
+  "salons-modernes": "/images/products/modele-13/main.jpg",
+  "salons-classiques": "/images/products/modele-12/main.jpg",
+  "fauteuils-individuels": "/images/products/modele-13/armchair.jpg",
+  "modeles-personnalises": "/images/products/modele-15/main.jpg",
 };
 
 const CATEGORY_SHORT_LABELS: Record<string, string> = {

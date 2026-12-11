@@ -17,12 +17,16 @@ const SLIDES: HeroSlide[] = [
     isPoster: true,
   },
   {
-    image: "/images/hero-1.jpg",
-    alt: "Salon complet fabriqué sur mesure par OLD Ameublement à Dakar",
+    image: "/images/products/modele-14/main.jpg",
+    alt: "Salon velours côtelé terracotta et crème — OLD Ameublement Dakar",
   },
   {
-    image: "/images/hero-2.jpg",
-    alt: "Canapé contemporain velours côtelé et salon beige",
+    image: "/images/products/modele-13/main.jpg",
+    alt: "Salon courbe beige et fauteuils terracotta — OLD Ameublement Dakar",
+  },
+  {
+    image: "/images/products/modele-12/main.jpg",
+    alt: "Salon velours terracotta à anneaux dorés — OLD Ameublement Dakar",
   },
 ];
 
