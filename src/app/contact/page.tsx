@@ -15,7 +15,7 @@ export default function ContactPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 border-t border-[#E2D9CC] pt-8 text-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 border-t border-[#E2D9CC] pt-8 text-sm">
           <div className="space-y-2">
             <h2 className="font-editorial text-2xl text-[#1C1917]">Adresse</h2>
             <p className="text-[#57534E]">Médina, rue 25 angle 2</p>
@@ -24,6 +24,27 @@ export default function ContactPage() {
           <div className="space-y-2">
             <h2 className="font-editorial text-2xl text-[#1C1917]">Horaires</h2>
             <p className="text-[#57534E]">Lundi – Samedi : 9h00 – 19h00</p>
+          </div>
+          <div className="space-y-2.5">
+            <h2 className="font-editorial text-2xl text-[#1C1917]">
+              Téléphone &amp; WhatsApp
+            </h2>
+            <p>
+              <a
+                href="tel:+221784407584"
+                className="font-medium text-[#1C1917] hover:text-[#B85D3B]"
+              >
+                +221 78 440 75 84
+              </a>
+            </p>
+            <a
+              href="https://wa.me/221784407584"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full bg-emerald-700 text-white px-4 py-1.5 text-xs font-medium hover:bg-emerald-800 transition-colors"
+            >
+              Écrire sur WhatsApp
+            </a>
           </div>
         </div>
 

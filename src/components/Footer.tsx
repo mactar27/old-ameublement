@@ -20,7 +20,15 @@ export function Footer() {
           <p className="font-medium text-[#FAF7F2] mb-2">Atelier &amp; Showroom</p>
           <p>Médina, rue 25 angle 2</p>
           <p>Dakar, Sénégal</p>
-          <p className="text-xs text-[#FAF7F2]/70 pt-1">
+          <p className="pt-1">
+            <a
+              href="tel:+221784407584"
+              className="text-[#FAF7F2] hover:text-[#E2C89C] underline underline-offset-2"
+            >
+              +221 78 440 75 84
+            </a>
+          </p>
+          <p className="text-xs text-[#FAF7F2]/70 pt-0.5">
             Lun – Sam : 9h00 – 19h00
           </p>
         </div>

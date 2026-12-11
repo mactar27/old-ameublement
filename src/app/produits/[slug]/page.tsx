@@ -59,8 +59,32 @@ export default async function ProductDetailPage(props: {
     notFound();
   }
 
+  const firstImage = product.images.find((img) => !isVideoUrl(img.url))?.url;
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description:
+      product.shortDescription ||
+      `${product.category.name} fabriqué sur mesure à Dakar par OLD Ameublement.`,
+    ...(firstImage ? { image: [firstImage] } : {}),
+    brand: { "@type": "Brand", name: "OLD Ameublement" },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "XOF",
+      price: product.priceFcfa,
+      availability: product.isAvailable
+        ? "https://schema.org/InStock"
+        : "https://schema.org/MadeToOrder",
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
       <Header />
       <main className="max-w-7xl mx-auto w-full px-5 sm:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">

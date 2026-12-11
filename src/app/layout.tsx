@@ -61,9 +61,30 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const localBusinessJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FurnitureStore",
+    name: "OLD Ameublement",
+    url: siteUrl,
+    telephone: "+221784407584",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Médina, rue 25 angle 2",
+      addressLocality: "Dakar",
+      addressCountry: "SN",
+    },
+    openingHours: "Mo-Sa 09:00-19:00",
+  };
+
   return (
     <html lang="fr" className={`${cormorant.variable} ${jakarta.variable}`}>
       <body className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1917] overflow-x-hidden">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessJsonLd),
+          }}
+        />
         <CartProvider>
           {children}
           <CartDrawer />
