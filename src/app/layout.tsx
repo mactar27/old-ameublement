@@ -25,6 +25,9 @@ const siteUrl = (
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  verification: {
+    google: "XGse3KcxzZ3vAOCpCp22v-Rzxd8vcfhQf44qLhd7M9k",
+  },
   title: {
     default: "OLD Ameublement — Salons & Fauteuils sur mesure à Dakar",
     template: "%s | OLD Ameublement",
