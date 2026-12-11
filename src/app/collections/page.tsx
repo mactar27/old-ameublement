@@ -104,7 +104,7 @@ export default async function CollectionsPage(props: {
             Aucun modèle ne correspond à votre recherche.
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-8">
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
             {products.map((product) => {
               const primary =
                 product.images.find((i) => i.isPrimary)?.url ||

@@ -112,7 +112,7 @@ export default async function ProductDetailPage(props: {
                     <img
                       src={img.url}
                       alt={img.altText || `${product.name} — vue ${idx + 1}`}
-                      className="w-full h-auto object-contain max-h-[540px] mx-auto p-3"
+                      className="w-full h-auto object-contain mx-auto"
                     />
                   )}
                 </div>

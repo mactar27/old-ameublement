@@ -117,13 +117,13 @@ export default async function HomePage() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
                 {featuredProducts.map((product, idx) => {
                   const primary =
                     product.images.find((i) => i.isPrimary)?.url ||
                     product.images[0]?.url;
                   return (
-                    <RevealOnScroll key={product.id} delayMs={(idx % 4) * 80}>
+                    <RevealOnScroll key={product.id} delayMs={(idx % 3) * 80}>
                       <ProductCard
                         id={product.id}
                         slug={product.slug}

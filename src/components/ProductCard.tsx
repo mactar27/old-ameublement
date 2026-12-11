@@ -51,7 +51,7 @@ export function ProductCard({
   return (
     <div className="group flex flex-col rounded-xl border border-[#E2D9CC] bg-white overflow-hidden shadow-xs hover:shadow-md transition-shadow">
       <Link href={`/produits/${slug}`} className="block">
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#FAEDDD]/55">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#FAEDDD]/55">
           {imageUrl ? (
             isVideoUrl(imageUrl) ? (
               <video
@@ -64,7 +64,7 @@ export function ProductCard({
               <img
                 src={imageUrl}
                 alt={name}
-                className="h-full w-full object-contain p-3 sm:p-4 transition-transform duration-500 group-hover:scale-[1.03]"
+                className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
               />
             )
           ) : (
