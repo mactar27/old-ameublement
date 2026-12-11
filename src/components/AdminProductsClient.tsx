@@ -315,6 +315,21 @@ export function AdminProductsClient({
     router.refresh();
   };
 
+  const changeCategory = async (p: Product, newCategoryId: string) => {
+    if (newCategoryId === p.categoryId) return;
+    setError("");
+    const res = await fetch(`/api/admin/products/${p.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ categoryId: newCategoryId }),
+    });
+    if (!res.ok) {
+      setError("Impossible de changer la catégorie.");
+      return;
+    }
+    router.refresh();
+  };
+
   const deleteProduct = async (p: Product) => {
     if (!window.confirm(`Supprimer définitivement « ${p.name} » ?`)) {
       return;
@@ -762,6 +777,18 @@ export function AdminProductsClient({
                               <p className="text-sm font-semibold text-[#B85D3B] mt-1">
                                 {formatFcfa(p.priceFcfa)}
                               </p>
+                              <select
+                                aria-label={`Catégorie de ${p.name}`}
+                                value={p.categoryId}
+                                onChange={(e) => changeCategory(p, e.target.value)}
+                                className="mt-1.5 w-full rounded-md border border-[#E2D9CC] bg-[#FAF7F2] px-2 py-1 text-xs text-[#1C1917]"
+                              >
+                                {categories.map((cat) => (
+                                  <option key={cat.id} value={cat.id}>
+                                    {cat.name}
+                                  </option>
+                                ))}
+                              </select>
                             </div>
                           </div>
 
@@ -811,6 +838,7 @@ export function AdminProductsClient({
                       <thead className="border-b border-[#E2D9CC] text-xs uppercase text-[#57534E]">
                         <tr>
                           <th className="p-4">Modèle</th>
+                          <th className="p-4">Catégorie</th>
                           <th className="p-4">Prix</th>
                           <th className="p-4">Statut</th>
                           <th className="p-4 text-right">Actions</th>
@@ -855,6 +883,20 @@ export function AdminProductsClient({
                                     )}
                                   </div>
                                 </div>
+                              </td>
+                              <td className="p-4">
+                                <select
+                                  aria-label={`Catégorie de ${p.name}`}
+                                  value={p.categoryId}
+                                  onChange={(e) => changeCategory(p, e.target.value)}
+                                  className="rounded-lg border border-[#E2D9CC] bg-[#FAF7F2] px-2.5 py-1.5 text-xs text-[#1C1917]"
+                                >
+                                  {categories.map((cat) => (
+                                    <option key={cat.id} value={cat.id}>
+                                      {cat.name}
+                                    </option>
+                                  ))}
+                                </select>
                               </td>
                               <td className="p-4 whitespace-nowrap font-medium text-[#4A3728]">
                                 {formatFcfa(p.priceFcfa)}
