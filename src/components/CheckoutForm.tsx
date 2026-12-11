@@ -224,8 +224,13 @@ export function CheckoutForm({ directItem, deliveryFeeFcfa }: CheckoutFormProps)
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-full bg-[#4A3728] text-[#FAF7F2] py-4 px-6 text-sm font-medium tracking-wide hover:bg-[#B85D3B] transition-colors disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-[#1DC3FF] text-[#0A2540] py-4 px-6 text-sm font-semibold tracking-wide shadow-sm hover:bg-[#14B0EB] transition-colors disabled:opacity-50"
         >
+          <img
+            src="/images/wave.png"
+            alt="Wave"
+            className="w-6 h-6 rounded-md object-contain"
+          />
           {submitting
             ? "Traitement en cours..."
             : `Payer l'acompte de ${formatFcfa(deposit)} avec Wave`}
