@@ -4,9 +4,12 @@ import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { upload as blobUpload } from "@vercel/blob/client";
 import {
+  ChevronLeft,
+  ChevronRight,
   Eye,
   EyeOff,
   FolderPlus,
+  GripVertical,
   Pencil,
   Plus,
   Trash2,
@@ -64,6 +67,8 @@ export function AdminProductsClient({
   const [isPublished, setIsPublished] = useState(true);
   const [isFeatured, setIsFeatured] = useState(false);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -213,6 +218,22 @@ export function AdminProductsClient({
 
   const removeMedia = (urlToRemove: string) => {
     setImageUrls((prev) => prev.filter((u) => u !== urlToRemove));
+  };
+
+  const moveMedia = (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex === toIndex ||
+      toIndex < 0 ||
+      toIndex >= imageUrls.length
+    ) {
+      return;
+    }
+    setImageUrls((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -575,35 +596,95 @@ export function AdminProductsClient({
             </div>
 
             {imageUrls.length > 0 && (
-              <div className="flex flex-wrap gap-3 pt-1">
-                {imageUrls.map((url) => (
-                  <div
-                    key={url}
-                    className="relative h-20 w-24 rounded-lg border border-[#E2D9CC] bg-white overflow-hidden"
-                  >
-                    {isVideoUrl(url) ? (
-                      <video
-                        src={url}
-                        muted
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={url}
-                        alt="Aperçu"
-                        className="h-full w-full object-cover"
-                      />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removeMedia(url)}
-                      aria-label="Retirer ce média"
-                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#1C1917]/80 text-white flex items-center justify-center hover:bg-red-700"
+              <div className="space-y-2 pt-1">
+                <p className="text-[11px] text-[#57534E]">
+                  Glissez-déposez les images (ou utilisez les flèches) pour
+                  changer l&apos;ordre. La 1re est l&apos;image principale.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {imageUrls.map((url, idx) => (
+                    <div
+                      key={url}
+                      draggable
+                      onDragStart={() => setDragIndex(idx)}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragOverIndex !== idx) setDragOverIndex(idx);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragIndex !== null) {
+                          moveMedia(dragIndex, idx);
+                        }
+                        setDragIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      onDragEnd={() => {
+                        setDragIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      className={`group relative w-28 rounded-lg border bg-white overflow-hidden cursor-grab active:cursor-grabbing transition-all ${
+                        dragOverIndex === idx && dragIndex !== idx
+                          ? "ring-2 ring-[#B85D3B] border-[#B85D3B]"
+                          : dragIndex === idx
+                          ? "opacity-50 border-[#4A3728]"
+                          : "border-[#E2D9CC]"
+                      }`}
                     >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
+                      <div className="relative h-20 w-full bg-[#FAF7F2]">
+                        {isVideoUrl(url) ? (
+                          <video
+                            src={url}
+                            muted
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src={url}
+                            alt={`Aperçu ${idx + 1}`}
+                            className="h-full w-full object-cover pointer-events-none"
+                          />
+                        )}
+                        <span className="absolute top-1 left-1 rounded bg-[#1C1917]/75 text-white px-1.5 py-0.5 text-[10px] inline-flex items-center gap-0.5">
+                          <GripVertical className="w-2.5 h-2.5" />
+                          {idx === 0 ? "Principale" : idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeMedia(url)}
+                          aria-label="Retirer ce média"
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#1C1917]/80 text-white flex items-center justify-center hover:bg-red-700"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-[#E2D9CC] bg-[#FAF7F2] px-1.5 py-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => moveMedia(idx, idx - 1)}
+                          aria-label="Déplacer à gauche"
+                          className="p-0.5 text-[#4A3728] disabled:opacity-25 hover:bg-[#EFE9DF] rounded"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="text-[10px] text-[#57534E]">
+                          #{idx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={idx === imageUrls.length - 1}
+                          onClick={() => moveMedia(idx, idx + 1)}
+                          aria-label="Déplacer à droite"
+                          className="p-0.5 text-[#4A3728] disabled:opacity-25 hover:bg-[#EFE9DF] rounded"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
