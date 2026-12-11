@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
+import { revalidateCatalog } from "@/lib/cache";
 
 const productSchema = z.object({
   name: z.string().min(2),
@@ -63,6 +64,7 @@ export async function POST(req: NextRequest) {
       include: { category: true, images: true },
     });
 
+    revalidateCatalog(product.slug);
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
     console.error("[POST /api/admin/products] Erreur:", err);

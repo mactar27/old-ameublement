@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
@@ -6,44 +7,48 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+const getPublishedCatalog = unstable_cache(
+  async () => {
+    const [categories, products] = await Promise.all([
+      prisma.category.findMany({
+        where: { products: { some: { isPublished: true } } },
+        orderBy: { sortOrder: "asc" },
+      }),
+      prisma.product.findMany({
+        where: { isPublished: true },
+        include: {
+          category: true,
+          images: { orderBy: { sortOrder: "asc" } },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
+    return { categories, products };
+  },
+  ["published-catalog"],
+  { revalidate: 60, tags: ["catalog"] }
+);
+
 export default async function CollectionsPage(props: {
   searchParams: Promise<{ categorie?: string; q?: string; dispo?: string }>;
 }) {
   const searchParams = await props.searchParams;
   const activeCategory = searchParams.categorie || "";
-  const query = searchParams.q?.trim() || "";
+  const query = searchParams.q?.trim().toLowerCase() || "";
   const onlyAvailable = searchParams.dispo === "1";
 
-  const [categories, products] = await Promise.all([
-    prisma.category.findMany({
-      where: {
-        products: {
-          some: { isPublished: true },
-        },
-      },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.product.findMany({
-      where: {
-        isPublished: true,
-        ...(activeCategory ? { category: { slug: activeCategory } } : {}),
-        ...(onlyAvailable ? { isAvailable: true } : {}),
-        ...(query
-          ? {
-              OR: [
-                { name: { contains: query } },
-                { shortDescription: { contains: query } },
-              ],
-            }
-          : {}),
-      },
-      include: {
-        category: true,
-        images: { orderBy: { sortOrder: "asc" } },
-      },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  const { categories, products: allProducts } = await getPublishedCatalog();
+
+  const products = allProducts.filter((p) => {
+    if (activeCategory && p.category.slug !== activeCategory) return false;
+    if (onlyAvailable && !p.isAvailable) return false;
+    if (query) {
+      const matchName = p.name.toLowerCase().includes(query);
+      const matchDesc = (p.shortDescription || "").toLowerCase().includes(query);
+      if (!matchName && !matchDesc) return false;
+    }
+    return true;
+  });
 
   return (
     <>

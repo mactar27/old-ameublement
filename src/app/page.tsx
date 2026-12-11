@@ -7,7 +7,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { prisma } from "@/lib/prisma";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
   const featuredProducts = await prisma.product.findMany({

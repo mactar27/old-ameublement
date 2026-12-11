@@ -46,7 +46,10 @@ export function HeroCarousel() {
           key={slide.image}
           src={slide.image}
           alt={slide.alt}
-          className={`absolute inset-0 h-full w-full object-cover object-[center_55%] transition-opacity duration-700 ${
+          loading={idx === 0 ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={idx === 0 ? "high" : "low"}
+          className={`absolute inset-0 h-full w-full object-cover object-[center_55%] transition-opacity duration-500 ${
             idx === active ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         />

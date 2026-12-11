@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { formatFcfa } from "@/lib/pricing";
 import { isVideoUrl } from "@/lib/media";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;

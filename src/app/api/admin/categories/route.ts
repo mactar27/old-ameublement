@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
+import { revalidateCatalog } from "@/lib/cache";
 
 const categorySchema = z.object({
   name: z.string().min(2, "Le nom de la catégorie est requis."),
@@ -71,6 +72,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    revalidateCatalog();
     return NextResponse.json({ category }, { status: 201 });
   } catch (err) {
     console.error("[POST /api/admin/categories] Erreur:", err);

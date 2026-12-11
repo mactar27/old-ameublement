@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
+import { revalidateCatalog } from "@/lib/cache";
 
 const updateProductSchema = z.object({
   name: z.string().min(2).optional(),
@@ -67,6 +68,7 @@ export async function PATCH(
       });
     });
 
+    revalidateCatalog(product.slug);
     return NextResponse.json({ product });
   } catch (err) {
     console.error("[PATCH /api/admin/products/[id]] Erreur:", err);
@@ -88,7 +90,8 @@ export async function DELETE(
 
   try {
     const { id } = await context.params;
-    await prisma.product.delete({ where: { id } });
+    const deleted = await prisma.product.delete({ where: { id } });
+    revalidateCatalog(deleted.slug);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[DELETE /api/admin/products/[id]] Erreur:", err);
