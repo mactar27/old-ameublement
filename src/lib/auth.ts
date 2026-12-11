@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 
 const SESSION_COOKIE_NAME = "old_admin_session";
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 jours
+// Persistant (400 jours, plafond navigateur) : reste connecté tant que l'admin ne se déconnecte pas
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 400;
 
 function getSessionSecret(): string {
   return (
