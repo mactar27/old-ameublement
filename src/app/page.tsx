@@ -106,10 +106,10 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="col-span-5 sm:col-span-5 h-full min-h-[160px] sm:min-h-[260px] relative bg-white">
+              <div className="col-span-5 sm:col-span-5 h-full min-h-[160px] sm:min-h-[260px] relative">
                 <img
-                  src="/images/products/modele-12/armchair.jpg"
-                  alt="Fauteuil artisanal OLD Ameublement"
+                  src="/images/products/modele-13/main.jpg"
+                  alt="Salon sur mesure OLD Ameublement Dakar"
                   loading="lazy"
                   decoding="async"
                   className="absolute inset-0 h-full w-full object-cover object-center"
