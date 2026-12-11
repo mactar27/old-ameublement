@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ProductGallery } from "@/components/ProductGallery";
 import { ProductOrderForm } from "@/components/ProductOrderForm";
 import { prisma } from "@/lib/prisma";
 import { formatFcfa } from "@/lib/pricing";
@@ -88,36 +89,16 @@ export default async function ProductDetailPage(props: {
       <Header />
       <main className="max-w-7xl mx-auto w-full px-5 sm:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Galerie photographique */}
-          <div className="lg:col-span-7 space-y-4">
-            {product.images.length === 0 ? (
-              <div className="aspect-[4/3] rounded-xl border border-[#E2D9CC] bg-[#EFE9DF] flex items-center justify-center text-xs uppercase tracking-widest text-[#57534E]">
-                Photographie à ajouter
-              </div>
-            ) : (
-              product.images.map((img, idx) => (
-                <div
-                  key={img.id}
-                  className="rounded-xl border border-[#E2D9CC] bg-[#FAEDDD]/55 overflow-hidden"
-                >
-                  {isVideoUrl(img.url) ? (
-                    <video
-                      src={img.url}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="w-full max-h-[540px] mx-auto bg-black"
-                    />
-                  ) : (
-                    <img
-                      src={img.url}
-                      alt={img.altText || `${product.name} — vue ${idx + 1}`}
-                      className="w-full h-auto object-contain mx-auto"
-                    />
-                  )}
-                </div>
-              ))
-            )}
+          {/* Galerie photographique interactive */}
+          <div className="lg:col-span-7">
+            <ProductGallery
+              productName={product.name}
+              media={product.images.map((img) => ({
+                id: img.id,
+                url: img.url,
+                altText: img.altText,
+              }))}
+            />
           </div>
 
           {/* Informations & Commande */}
