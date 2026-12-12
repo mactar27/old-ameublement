@@ -6,6 +6,7 @@ import { OrderReceiptUploader } from "@/components/OrderReceiptUploader";
 import { prisma } from "@/lib/prisma";
 import { formatFcfa } from "@/lib/pricing";
 import { ORDER_STATUS_LABELS } from "@/lib/order-status";
+import { buildWavePaymentLink } from "@/lib/wave";
 
 export const dynamic = "force-dynamic";
 
@@ -63,27 +64,47 @@ export default async function OrderConfirmationPage(props: {
         </div>
 
         {order.status === "AWAITING_PAYMENT" && (
-          <div className="rounded-xl border border-[#B85D3B]/40 bg-[#EFE9DF] p-5 text-sm text-[#1C1917]">
+          <div className="rounded-xl border border-[#1DC3FF]/50 bg-[#EFFBFF] p-5 sm:p-6 space-y-4 text-sm text-[#1C1917]">
             {isWaveError ? (
-              <>
+              <p>
                 Le paiement Wave de{" "}
                 <strong>{formatFcfa(order.depositExpectedFcfa)}</strong> n&apos;a pas
-                abouti ou a été annulé. Notre équipe reste joignable pour
-                finaliser votre acompte.
-              </>
+                abouti ou a été annulé. Vous pouvez réessayer ci-dessous :
+              </p>
             ) : order.waveCheckoutId ? (
-              <>
+              <p>
                 En attente de confirmation du paiement Wave de{" "}
                 <strong>{formatFcfa(order.depositExpectedFcfa)}</strong>. La
                 commande sera confirmée automatiquement dès validation par Wave.
-              </>
+              </p>
             ) : (
-              <>
-                Votre commande est bien enregistrée (acompte de 50 % :{" "}
-                <strong>{formatFcfa(order.depositExpectedFcfa)}</strong>). Notre
-                atelier vous contactera très rapidement pour confirmer le
-                règlement et lancer la fabrication.
-              </>
+              <div className="space-y-2">
+                <p className="font-medium text-[#0A2540]">
+                  1. Réglez votre acompte de 50 % (
+                  <strong>{formatFcfa(order.depositExpectedFcfa)}</strong>) via
+                  Wave :
+                </p>
+                <p className="text-xs text-[#57534E]">
+                  2. Faites une capture d&apos;écran du reçu Wave puis envoyez-la
+                  juste en dessous pour lancer la fabrication.
+                </p>
+              </div>
+            )}
+
+            {!order.waveCheckoutId && (
+              <a
+                href={buildWavePaymentLink(order.depositExpectedFcfa)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-[#1DC3FF] text-[#0A2540] px-6 py-3.5 text-sm font-semibold shadow-sm hover:bg-[#14B0EB] transition-colors"
+              >
+                <img
+                  src="/images/wave.png"
+                  alt="Wave"
+                  className="w-6 h-6 rounded-md object-contain"
+                />
+                Payer {formatFcfa(order.depositExpectedFcfa)} avec Wave
+              </a>
             )}
           </div>
         )}

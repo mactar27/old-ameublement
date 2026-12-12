@@ -14,6 +14,18 @@ export interface WaveCheckoutResult {
   error?: string;
 }
 
+export const DEFAULT_WAVE_PAYMENT_LINK =
+  "https://pay.wave.com/m/M_sn_Jssny2aQ5ANE/c/sn/";
+
+export function buildWavePaymentLink(amountFcfa?: number): string {
+  const base = (
+    process.env.WAVE_PAYMENT_LINK || DEFAULT_WAVE_PAYMENT_LINK
+  ).trim();
+  if (!amountFcfa || amountFcfa <= 0) return base;
+  const separator = base.includes("?") ? "&" : "?";
+  return `${base}${separator}amount=${Math.round(amountFcfa)}`;
+}
+
 export function isWaveConfigured(): boolean {
   return Boolean(process.env.WAVE_API_KEY && process.env.WAVE_API_KEY.trim().length > 0);
 }
